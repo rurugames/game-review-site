@@ -17,6 +17,17 @@ const galleryImageSchema = new mongoose.Schema({
     trim: true,
     unique: true
   },
+  // SNS のカードに出す、露骨な所を隠した絵（無ければサイトの看板の絵を出す。原画はカードに出さない）
+  cardKey: {
+    type: String,
+    default: '',
+    trim: true
+  },
+  cardUrl: {
+    type: String,
+    default: '',
+    trim: true
+  },
   description: {
     type: String,
     default: '',

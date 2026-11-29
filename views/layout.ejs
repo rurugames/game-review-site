@@ -18,6 +18,9 @@
     <meta name="description" content="<%= _metaDescription %>">
   <% } %>
   <meta name="robots" content="<%= _metaRobots %>">
+  <% if (typeof metaRating !== 'undefined' && metaRating) { %>
+    <meta name="rating" content="<%= metaRating %>">
+  <% } %>
   <% if (_googleSiteVerification) { %>
     <meta name="google-site-verification" content="<%= _googleSiteVerification %>">
   <% } %>

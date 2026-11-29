@@ -13,6 +13,9 @@ const Article = require('./models/Article');
 const Comment = require('./models/Comment');
 const { createTrafficMonitor } = require('./lib/trafficMonitor');
 const { requireSiteAdultConfirmation } = require('./middleware/adultGate');
+const { searchBotAccess, socialCard } = require('./middleware/botAccess');
+const GalleryImage = require('./models/GalleryImage');
+const { galleryUrls, sitemapXml, MAX_IMAGES } = require('./lib/gallerySitemap');
 
 // Debug helper: find unexpected process exits (set DEBUG_PROCESS_EXIT=1)
 if (process.env.DEBUG_PROCESS_EXIT === '1') {
@@ -267,7 +270,8 @@ app.use(async (req, res, next) => {
   // Default meta (can be overridden per render)
   res.locals.metaDescription = 'R18Hubは成人向け同人PCゲームのレビュー/攻略/ランキングをまとめて探せるサイトです。';
   res.locals.ogType = 'website';
-  res.locals.ogImage = siteUrl ? `${siteUrl}/images/siteicon.png` : '/images/siteicon.png';
+  // siteicon.png は SVG へ転送されて SNS のカードに出ないので、カード用の PNG を使う
+  res.locals.ogImage = siteUrl ? `${siteUrl}/images/og-card.png` : '/images/og-card.png';
 
   // noindex for utility/admin pages
   const p = req.path || '';
@@ -321,7 +325,9 @@ app.get('/robots.txt', (req, res) => {
   ].filter(Boolean).join('\n'));
 });
 
-// sitemap.xml
+// sitemap.xml（DB を毎回引かないように1時間覚える）
+const SITEMAP_TTL_MS = 60 * 60 * 1000;
+let sitemapCache = { at: 0, siteUrl: '', body: '' };
 app.get('/sitemap.xml', async (req, res) => {
   const rawSiteUrl = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
   const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
@@ -334,14 +340,10 @@ app.get('/sitemap.xml', async (req, res) => {
     return res.status(500).type('text/plain').send('SITE_URL is not configured');
   }
 
-  const escapeXml = (s) => String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-
   try {
+    if (sitemapCache.body && sitemapCache.siteUrl === siteUrl && Date.now() - sitemapCache.at < SITEMAP_TTL_MS) {
+      return res.type('application/xml; charset=utf-8').send(sitemapCache.body);
+    }
     // Note: Exclude gated pages like /videos/fc2 from sitemap to avoid bot crawl/redirect loops.
     const staticPaths = ['/', '/videos', '/updates', '/help', '/contact'];
     if (!DISABLE_PUBLIC_ARTICLES) {
@@ -365,22 +367,22 @@ app.get('/sitemap.xml', async (req, res) => {
       }
     }
 
-    const body = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...urls.map((u) => {
-        const parts = [
-          '<url>',
-          `  <loc>${escapeXml(u.loc)}</loc>`,
-          u.lastmod ? `  <lastmod>${escapeXml(u.lastmod)}</lastmod>` : null,
-          '</url>'
-        ].filter(Boolean);
-        return parts.join('\n');
-      }),
-      '</urlset>',
-      ''
-    ].join('\n');
+    let complete = true;
+    try {
+      const images = await GalleryImage.find({ status: 'published' })
+        .select('_id r2Key r2Url uploadDate')
+        .sort({ uploadDate: -1 })
+        .limit(MAX_IMAGES)
+        .maxTimeMS(8000)
+        .lean();
+      urls.push(...galleryUrls(siteUrl, images));
+    } catch (e) {
+      complete = false;                                       // ギャラリーが読めなくても、ほかのページは返す（覚えない）
+      console.error('sitemap gallery failed:', e);
+    }
 
+    const body = sitemapXml(urls);
+    if (complete) sitemapCache = { at: Date.now(), siteUrl, body };
     res.type('application/xml; charset=utf-8').send(body);
   } catch (e) {
     console.error('sitemap generation failed:', e);
@@ -388,6 +390,9 @@ app.get('/sitemap.xml', async (req, res) => {
   }
 });
 
+// SNS のカードを作る相手には題名と露骨でない絵だけを返し、本物の検索ロボットは年齢確認を通す（middleware/botAccess.js）
+app.use(socialCard({ findImage: (id) => GalleryImage.findById(id).lean() }));
+app.use(searchBotAccess());
 app.use(requireSiteAdultConfirmation({
   allowPrefixes: ['/adult', '/auth'],
   allowPaths: ['/robots.txt', '/sitemap.xml', '/healthz', '/googlee4cfbb7a627606e5.html'],

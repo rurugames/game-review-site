@@ -33,7 +33,8 @@ function requireSiteAdultConfirmation(options = {}) {
   const allowPaths = new Set(Array.isArray(options.allowPaths) ? options.allowPaths : []);
 
   return (req, res, next) => {
-    if (isAdultConfirmed(req)) return next();
+    // 本物と確かめた検索ロボットは通す（botAccess.searchBotAccess が立てる。人への確認は変えない）
+    if (isAdultConfirmed(req) || req.verifiedSearchBot === true) return next();
 
     const method = String(req.method || 'GET').toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') return next();

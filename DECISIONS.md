@@ -464,3 +464,32 @@
 ### 気を付けること
 - Render Free は月750時間（ワークスペース共有）。常時起動は 24×31=744 時間で、無料の Web サービスは1つだけにすること（ほかにあると月末に枠を使い切り全部止まる）
 - Render は無料のサービスをいつでも再起動することがある（スリープが「ゼロ」になるわけではない）
+
+## 2026-11-29: 検索ロボットと SNS のカードに入口を開く（人への年齢確認は変えない）
+
+### 背景
+- 全ページの年齢確認（2026-04-20）が、検索ロボットと SNS のカードを作る仕組みも `/adult/confirm`（robots.txt で Disallow）へ転送していた。
+  サイトマップにギャラリーは0件。公開サイトで確かめた。載せた63作品の閲覧は合計71・いいね0
+- `og:image` の `siteicon.png` は SVG へ転送されていて、カードに絵が出ない状態だった
+
+### 決定
+- **本物と確かめた検索ロボット（Google・Bing）だけ**年齢確認を通す（IP の逆引き → 正引き。`googleusercontent.com` は認めない）。
+  人と同じ本文を返し、広告は出さない。やめるときは環境変数 `SEARCH_BOT_ACCESS=0`（Google の成人向けサイトの指針に沿う）
+- SNS のカードを作る相手（X・Facebook・LINE・Discord など）には、題名・説明・絵だけのページを返す。**原画はカードに出さない**。
+  絵は作品の `cardUrl`（隠した版。今はまだ作っていない）か、看板の絵 `public/images/og-card.png`
+- ロボットが見に来た分は閲覧数に数えない
+- R18 の印がある絵を含むギャラリーのページに `<meta name="rating" content="adult">`
+- サイトマップにギャラリー（一覧・シリーズ・1枚ずつ・画像の場所）を載せる。1時間覚える
+- R2 の `cards/` はカードの絵の置き場。ギャラリーの同期では拾わない
+
+### 反映箇所
+- `middleware/botAccess.js`（新）・`middleware/adultGate.js`・`server.js`
+- `routes/gallery.js`・`models/GalleryImage.js`（`cardKey`・`cardUrl`）・`scripts/sync_r2_gallery.js`
+- `lib/gallerySitemap.js`（新）・`views/bot-card.ejs`（新）・`views/layout.ejs`
+- テスト: `node --test tests/botAccess.test.js`
+
+### 気を付けること
+- 通信量: 1ページ約24KB・サイトマップの全779ページを1回巡回されて約20MB（画像は R2 から）。4月の帯域の件があるので、公開後しばらく見る
+- 公開後に Search Console の URL 検査で、年齢確認に飛ばされないことを確かめる。失敗するとログに `[bot] 検索ロボットと確かめられませんでした ip=…`
+- Render の手前の IP の見出しは公開環境では未確認（`CF-Connecting-IP` → `True-Client-IP` → `X-Forwarded-For` の先頭の順）。
+  本物の検索ロボットの IP を見出しに偽って書けば通れる可能性は残る（もともと「はい」を押すだけの確認なので許容）

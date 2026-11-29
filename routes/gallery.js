@@ -10,6 +10,12 @@ const path = require('path');
 const { analyzeImage, buildMeta, initCounters, mimeFromExt, sleep } = require('../lib/imageMetaFromAI');
 
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.avif']);
+const CARD_PREFIX = 'cards/';   // SNS のカード用の隠した絵（ギャラリーの1枚としては扱わない）
+const { isBotRequest } = require('../middleware/botAccess');
+
+// 大人向けの絵（R18 の印がある）を含むページには rating の印を付ける（検索の設定で正しく扱われるように）
+const isAdultImage = (img) => !!img && ((img.tags || []).some((t) => /^r-?18/i.test(t)) || /R-?18/i.test(img.title || ''));
+const ratingOf = (images) => ((images || []).some(isAdultImage) ? 'adult' : '');
 
 function encodeR2Key(key) {
   return String(key || '').split('/').map(encodeURIComponent).join('/');
@@ -53,7 +59,7 @@ async function syncR2ToGallery() {
       const key = obj.key;
       const dot = key.lastIndexOf('.');
       if (dot === -1) continue;
-      if (IMAGE_EXTS.has(key.substring(dot).toLowerCase())) {
+      if (!key.startsWith(CARD_PREFIX) && IMAGE_EXTS.has(key.substring(dot).toLowerCase())) {
         imageKeys.push(key);
       }
     }
@@ -209,7 +215,7 @@ router.post('/admin/bulk-delete', ensureAdmin, async (req, res) => {
     }
 
     const images = await GalleryImage.find({ _id: { $in: imageIds } })
-      .select('_id r2Key')
+      .select('_id r2Key cardKey')
       .lean();
 
     if (images.length === 0) {
@@ -220,6 +226,7 @@ router.post('/admin/bulk-delete', ensureAdmin, async (req, res) => {
     for (const image of images) {
       try {
         await deleteFromR2(image.r2Key);
+        if (image.cardKey) await deleteFromR2(image.cardKey).catch(() => {});   // カードの絵も消す
       } catch (err) {
         r2Errors.push({ id: String(image._id), r2Key: image.r2Key, message: err.message });
       }
@@ -297,6 +304,7 @@ router.get('/', async (req, res) => {
 
     res.render('gallery', {
       title: '同人CG・画像ギャラリーまとめ',
+      metaRating: ratingOf(latestImages),
       metaDescription: '人気の同人ゲームや人気キャラクターの高画質CG、イラスト画像をタイトル別・タグ別にまとめたギャラリー一覧です。',
       folders,
       latestImages,
@@ -357,6 +365,7 @@ router.get('/series/:folder', async (req, res) => {
     }
 
     res.render('gallery-series', {
+      metaRating: ratingOf(images),
       title: `【画像まとめ】${folder}のCG・イラストギャラリー`,
       metaDescription: `同人ゲーム・作品「${folder}」のCGやイラスト画像、関連シーンをまとめた高画質ギャラリーです。`,
       folder,
@@ -411,6 +420,7 @@ router.get('/tag/:tag', async (req, res) => {
     }
 
     res.render('gallery-tag', {
+      metaRating: ratingOf(images),
       title: `【画像まとめ】${tag}のCG・イラストギャラリー`,
       metaDescription: `キャラクターや属性「${tag}」に関連する同人ゲームCG・イラスト画像のまとめギャラリーです。`,
       tag,
@@ -431,11 +441,10 @@ router.get('/tag/:tag', async (req, res) => {
 // 画像詳細ページ
 router.get('/:id', async (req, res) => {
   try {
-    const image = await GalleryImage.findByIdAndUpdate(
-      req.params.id,
-      { $inc: { views: 1 } },
-      { new: true }
-    );
+    // ロボットが見に来た分は閲覧数に数えない
+    const image = isBotRequest(req)
+      ? await GalleryImage.findById(req.params.id)
+      : await GalleryImage.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { new: true });
     if (!image || image.status !== 'published') {
       return res.status(404).send('画像が見つかりません。');
     }
@@ -468,6 +477,8 @@ router.get('/:id', async (req, res) => {
     const folderName = image.r2Key ? image.r2Key.split('/')[0] : '画像';
 
       res.render('gallery-detail', {
+        metaRating: isAdultImage(image) ? 'adult' : '',
+        ...(image.cardUrl ? { ogImage: encodeURI(image.cardUrl) } : {}),
         title: image.title + ' | 「' + folderName + '」のCG・イラスト画像',
         metaDescription: '同人ゲーム・作品「' + folderName + '」の画像「' + image.title + '」。タグ: ' + (image.tags ? image.tags.join(', ') : '') + '。',
         image,

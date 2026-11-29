@@ -56,7 +56,8 @@ async function listAllImages(accountId, bucket, apiToken) {
     for (const obj of objects) {
       const key = obj.key;
       const dot = key.lastIndexOf('.');
-      if (dot !== -1 && IMAGE_EXTS.has(key.substring(dot).toLowerCase())) {
+      // cards/ は SNS のカード用の隠した絵（ギャラリーの1枚ではない）
+      if (!key.startsWith('cards/') && dot !== -1 && IMAGE_EXTS.has(key.substring(dot).toLowerCase())) {
         imageKeys.push(key);
       }
     }
