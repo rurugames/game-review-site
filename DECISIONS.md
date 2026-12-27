@@ -522,3 +522,8 @@
 
 ### 気を付けること
 - 外部の購入・視聴ボタン（インラインで背景色を指定したもの）は赤い丸ボタンとして残している
+
+## 2026-12-27 検索を商品・無料動画の部分一致に変更
+- `/search` は記事（`$text`）だけを検索していたため、公開記事停止中（`EMERGENCY_DISABLE_PUBLIC_ARTICLES`）は常に0件だった。
+- 記事停止中は記事を検索せず、`Product`（title/body/genre）と `FreeVideo`（title/description/maker/series/tags/actress）を部分一致で検索する。ジャンル絞り込みは商品のみ（価格・リリース日の項目は商品に無いため未対応）。
+- 検索フィルタのボタンがはみ出さないよう `theme-refined.css` を調整。

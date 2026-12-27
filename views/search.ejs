@@ -137,7 +137,47 @@
       </section>
     <% } %>
 
-    <% if ((!articles || !articles.length) && (!games || !games.length)) { %>
+    <% if (typeof products !== 'undefined' && products.length) { %>
+      <section class="results-section">
+        <h3>商品レビュー</h3>
+        <div class="articles-grid">
+          <% products.forEach(function(p){ %>
+            <article class="article-card">
+              <div class="article-image">
+                <a href="/products/<%= p._id %>"><img src="<%= p.imageUrl || '/images/siteicon.svg' %>" alt="<%= p.title %>"></a>
+              </div>
+              <div class="article-content">
+                <h2><a href="/products/<%= p._id %>"><%= p.title %></a></h2>
+                <p class="description"><%= (p.body || '').replace(/[#*>`\[\]]/g, '').slice(0, 120) %>…</p>
+                <div class="article-footer"><a href="/products/<%= p._id %>" class="btn-read-more">詳細を見る</a></div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (typeof freeVideos !== 'undefined' && freeVideos.length) { %>
+      <section class="results-section">
+        <h3>無料動画</h3>
+        <div class="articles-grid">
+          <% freeVideos.forEach(function(v){ %>
+            <article class="article-card">
+              <div class="article-image">
+                <a href="/free-videos/<%= v._id %>"><img src="<%= v.imageUrl || '/images/siteicon.svg' %>" alt="<%= v.title %>"></a>
+              </div>
+              <div class="article-content">
+                <h2><a href="/free-videos/<%= v._id %>"><%= v.title %></a></h2>
+                <p class="description"><%= v.maker || '' %></p>
+                <div class="article-footer"><a href="/free-videos/<%= v._id %>" class="btn-read-more">詳細を見る</a></div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if ((!articles || !articles.length) && (!games || !games.length) && !(typeof products !== 'undefined' && products.length) && !(typeof freeVideos !== 'undefined' && freeVideos.length)) { %>
       <div class="no-articles" style="margin-top:2rem;">
         <p>検索結果は見つかりませんでした。別のキーワードでお試しください。</p>
         <p style="margin-top:1rem;"><a href="/" class="btn-back">ホームに戻る</a></p>

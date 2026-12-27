@@ -478,3 +478,9 @@ body .content-body article[style*="99,102,241"] {
   border-color: var(--line-strong) !important;
   background: var(--surface) !important;
 }
+
+/* 検索フィルタ：ジャンルの選択肢が増えても右端のボタンがはみ出さないようにする */
+.filter-bar { flex-wrap: wrap; }
+.filter-grid { min-width: 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.filter-actions { flex-shrink: 0; }
+.filter-actions .btn-primary, .filter-actions .btn-secondary { white-space: nowrap; }

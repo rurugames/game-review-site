@@ -654,16 +654,37 @@ router.get('/search', async (req, res) => {
       if (toDate) articlesQuery.releaseDate.$lte = toDate;
     }
 
-    let articles = await Article.find(articlesQuery, projection)
-      .sort(sort)
-      .limit(50)
-      .allowDiskUse(true)
-      .lean();
+    // 公開記事が停止中は記事を検索対象から外す（商品・無料動画を検索する）
+    const articlesDisabled = process.env.EMERGENCY_DISABLE_PUBLIC_ARTICLES !== '0';
+    let articles = articlesDisabled
+      ? []
+      : await Article.find(articlesQuery, projection)
+          .sort(sort)
+          .limit(50)
+          .allowDiskUse(true)
+          .lean();
+
+    // 商品・無料動画の検索（部分一致。価格・リリース日の項目は持たないため絞り込みはジャンルのみ）
+    const FreeVideo = require('../models/FreeVideo');
+    let products = [];
+    let freeVideos = [];
+    if (q || genre) {
+      const re = q ? new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : null;
+      const pQuery = { status: 'published' };
+      if (re) pQuery.$or = [{ title: re }, { body: re }, { genre: re }];
+      if (genre) pQuery.genre = genre;
+      products = await Product.find(pQuery).sort({ createdAt: -1 }).limit(50).lean();
+      if (!genre) {
+        const fQuery = { status: 'published' };
+        if (re) fQuery.$or = [{ title: re }, { description: re }, { maker: re }, { series: re }, { tags: re }, { actress: re }];
+        freeVideos = await FreeVideo.find(fQuery).sort({ createdAt: -1 }).limit(50).lean();
+      }
+    }
 
     // 提供するジャンル一覧（フィルタUI用）
     let genres = [];
     try {
-      genres = await Article.distinct('genre', { status: 'published' });
+      genres = await Product.distinct('genre', { status: 'published' });
       genres = genres.filter(Boolean).sort();
     } catch (e) {
       console.error('ジャンル取得エラー:', e);
@@ -724,8 +745,8 @@ router.get('/search', async (req, res) => {
 
     const games = [];
 
-    const total = (articles ? articles.length : 0) + (games ? games.length : 0);
-    res.render('search', { query: q, articles, games, total, filters: { genre, minPrice, maxPrice, fromDate: req.query.fromDate || '', toDate: req.query.toDate || '' }, genres });
+    const total = articles.length + games.length + products.length + freeVideos.length;
+    res.render('search', { query: q, articles, games, products, freeVideos, total, filters: { genre, minPrice, maxPrice, fromDate: req.query.fromDate || '', toDate: req.query.toDate || '' }, genres });
   } catch (err) {
     console.error(err);
     res.status(500).send('サーバーエラーが発生しました');
