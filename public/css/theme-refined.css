@@ -418,6 +418,49 @@ body .fv-description { color: var(--text); }
 body .rec-video-widget { background: var(--surface); border: 1px solid var(--line); }
 body .rec-video-widget:hover { background: var(--surface-2); }
 
+/* ---------- ヘッダー右側（ログイン中）---------- */
+.topbar-right { gap: 0.6rem; }
+.user-info-top { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
+.topbar .user-info-top .btn-secondary { padding: 0.35rem 0.85rem; font-size: 0.8rem; border-radius: 999px; }
+.user-avatar { border: 1px solid var(--line-strong); }
+.user-info-top .display-name { font-size: 0.85rem; color: var(--muted); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- ボタンの発光を消す（style.css の box-shadow 対策）---------- */
+.btn-secondary,
+.btn-edit,
+.btn-primary,
+.btn-affiliate { box-shadow: none; }
+.btn-edit { font-size: 0.82rem; padding: 0.35rem 0.85rem; border-radius: 8px; }
+
+/* 削除は赤の枠線ボタンに統一（単色化でアクセントと同色になるのを避ける）*/
+.btn-delete {
+  background: transparent;
+  color: #f0777b;
+  border: 1px solid rgba(229, 72, 77, 0.5);
+  box-shadow: none;
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.btn-delete:hover { background: rgba(229, 72, 77, 0.12); border-color: #e5484d; box-shadow: none; opacity: 1; }
+
+/* ---------- 管理画面（ページ内 <style> の紺/青/白を中立に）---------- */
+body .admin-products-table th,
+body .admin-fv-table th,
+.articles-table th { background: var(--surface); color: var(--muted); font-weight: 500; }
+body .admin-products-table th,
+body .admin-products-table td,
+body .admin-fv-table th,
+body .admin-fv-table td { border-bottom: 1px solid var(--line); }
+body .admin-products-table tr:hover td { background: var(--surface); }
+body .actions-cell .btn-edit { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); }
+body .actions-cell .btn-edit:hover { background: var(--line); }
+body .actions-cell .btn-delete { border-color: rgba(229, 72, 77, 0.5); color: #f0777b; background: transparent; }
+body .actions-cell .btn-delete:hover { background: rgba(229, 72, 77, 0.12); }
+body .product-title-link { color: var(--text); }
+body .product-title-link:hover { color: var(--accent-text); }
+body .product-thumb-placeholder { background: var(--surface-2); }
+body .date-cell { color: var(--muted); }
+body .no-products { color: var(--muted); }
+
 /* ---------- Footer ---------- */
 .footer { border-top: 1px solid var(--line); background: transparent; }
 

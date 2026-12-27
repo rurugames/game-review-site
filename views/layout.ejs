@@ -55,6 +55,7 @@
   <link rel="apple-touch-icon" href="/images/siteicon.svg">
   <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/theme-refined.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/layout-modern.css?v=<%= assetVersion %>">
   <% if (_siteUrl) { %>
     <script type="application/ld+json"><%- JSON.stringify({
       '@context': 'https://schema.org',
@@ -72,35 +73,21 @@
     <script type="application/ld+json"><%- JSON.stringify(jsonLd) %></script>
   <% } %>
 </head>
-<body>
+<body class="<%= (typeof isHome !== 'undefined' && isHome) ? 'is-home' : '' %>">
+  <% const mainNav = [['/', 'ホーム'], ['/products', '商品レビュー'], ['/free-videos', '無料動画'], ['/gallery', 'ギャラリー'], ['/videos', '動画']];
+     if (!disablePublicArticles) mainNav.push(['/articles', '記事一覧']);
+     const moreNav = [['/inkocchi', 'インコっち🐦'], ['/koma', 'Komaアプリ📱'], ['/updates', 'お知らせ'], ['/help', 'ヘルプ']];
+     const adminNav = [['/dashboard', 'ダッシュボード'], ['/admin/products', '商品レビュー管理'], ['/admin/free-videos', '無料動画管理'], ['/gallery/admin', 'ギャラリー管理']]; %>
   <div class="app-shell">
+    <!-- モバイル用ドロワー（デスクトップでは非表示） -->
     <aside class="left-rail" id="left-rail" aria-label="メインメニュー">
-      <div class="site-title">
-        <a href="/">
-          <img src="/images/siteicon.svg" alt="R18Hub" class="site-icon">
-          <span class="title-text">R18Hub</span>
-        </a>
-      </div>
+      <form action="/search" method="get" class="drawer-search">
+        <input type="search" name="q" placeholder="作品名・サークル名で検索" aria-label="検索">
+      </form>
       <nav class="left-nav">
         <ul>
-          <li><a href="/">ホーム</a></li>
-          <li><a href="/products">商品レビュー</a></li>
-          <li><a href="/free-videos">無料動画</a></li>
-          <li><a href="/gallery">ギャラリー</a></li>
-          <li><a href="/videos">動画</a></li>
-          <% if (!disablePublicArticles) { %>
-            <li><a href="/articles">記事一覧</a></li>
-          <% } %>
-          <li><a href="/inkocchi">インコっち🐦</a></li>
-          <li><a href="/koma">Komaアプリ📱</a></li>
-          <li><a href="/updates">お知らせ</a></li>
-          <% if (isAdmin) { %>
-            <li><a href="/dashboard">ダッシュボード</a></li>
-            <li><a href="/admin/products">商品レビュー管理</a></li>
-            <li><a href="/admin/free-videos">無料動画管理</a></li>
-            <li><a href="/gallery/admin">ギャラリー管理</a></li>
-          <% } %>
-          <li><a href="/help">ヘルプ</a></li>
+          <% mainNav.concat(moreNav).forEach(function (n) { %><li><a href="<%= n[0] %>"><%= n[1] %></a></li><% }) %>
+          <% if (isAdmin) { adminNav.forEach(function (n) { %><li><a href="<%= n[0] %>"><%= n[1] %></a></li><% }) } %>
           <% if (user) { %>
             <li><a href="/users/me">マイページ</a></li>
             <li><a href="/auth/logout">ログアウト</a></li>
@@ -109,70 +96,84 @@
           <% } %>
         </ul>
       </nav>
-
-      <div class="left-rail-banner" aria-label="スポンサーリンク">
-        <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_dojin_01.gif" target="_blank"><img src="https://www.dlsite.com/img/male/dojin/bn_pc_120_60_dojin_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
-        <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_dojin_01.gif" target="_blank"><img src="https://www.dlsite.com/img/female/dojin/bn_pc_120_60_dojin_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
-        <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_eng_01.gif" target="_blank"><img src="https://www.dlsite.com/img/abroad/eng/bn_pc_120_60_eng_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
-        <script>afqr={"type":"url","aid":"r18Hub","query":{"url":"https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dqr"}}</script><script src="//www.dlsite.com/js/afqr.min.js" charset="UTF-8"></script>
-
-        <% if (isAdultConfirmed && fanzaBannerUrl && fanzaBannerImgUrl) { %>
-          <a rel="noopener sponsored" href="/out?u=<%= encodeURIComponent(fanzaBannerUrl) %>&k=affiliate&s=left-rail&pos=10" target="_blank"><img src="<%= fanzaBannerImgUrl %>" alt="<%= fanzaBannerAlt %>" width="120" height="60" border="0" /></a>
-        <% } %>
-        <% if (isAdultConfirmed) { %>
-          <ins class="widget-banner"></ins>
-          <script class="widget-banner-script" src="https://widget-view.dmm.co.jp/js/banner_placement.js?affiliate_id=rurugamesJP-003&banner_id=136_120_240"></script>
-        <% } %>
-        <div class="koma-sidebar-badge" aria-label="Komaアプリ">
-          <p style="font-size:0.7rem; color:var(--text-secondary); text-align:center; margin-bottom:4px;">📱 作者の無料アプリ</p>
-          <a href="https://play.google.com/store/apps/details?id=com.personal.manga_viewer&pcampaignid=web_share" target="_blank" rel="noopener noreferrer" title="Koma - Google Play" style="display:block; text-align:center;">
-            <img src="https://play.google.com/intl/ja/badges/static/images/badges/ja_badge_web_generic.png"
-                 alt="Google Play で手に入れよう"
-                 style="width:120px; height:auto; display:inline-block;">
-          </a>
-        </div>
-      </div>
     </aside>
 
     <div class="sidebar-overlay" data-sidebar-overlay aria-hidden="true"></div>
 
     <div class="main-area">
       <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" class="menu-toggle" data-sidebar-toggle aria-controls="left-rail" aria-expanded="false" aria-label="メニューを開く">≡</button>
-        </div>
-        <div class="topbar-center">
-          <form action="/search" method="get" class="search-form">
-            <input type="search" name="q" placeholder="ゲームタイトル、サークル名、キーワードで検索" value="" aria-label="検索">
-            <button type="submit">検索</button>
-          </form>
-        </div>
-        <div class="topbar-right">
-          <a href="/help" class="help-icon" title="ヘルプ" aria-label="ヘルプページへ">
-            <span class="help-mark" aria-hidden="true">?</span>
+        <div class="topbar-inner">
+          <a href="/" class="brand">
+            <img src="/images/siteicon.svg" alt="" class="brand-icon" width="32" height="32">
+            <span class="brand-text">R18Hub</span>
           </a>
-          <div id="ranking-progress" class="ranking-progress" style="display:none; align-items:center; gap:0.5rem; margin-right:0.75rem;">
-            <div class="rp-label" style="font-size:0.9rem; color:var(--text-secondary);">取得状況</div>
-            <div class="rp-bar" style="width:120px; height:8px; background:rgba(255,255,255,0.04); border-radius:6px; overflow:hidden;">
-              <div class="rp-bar-inner" style="width:0%; height:100%; background:linear-gradient(90deg,#a855f7,#ec4899);"></div>
-            </div>
+
+          <nav class="top-nav" aria-label="メインメニュー">
+            <% mainNav.forEach(function (n) { %><a href="<%= n[0] %>"><%= n[1] %></a><% }) %>
+            <details class="nav-menu">
+              <summary>その他</summary>
+              <div class="nav-menu-panel">
+                <% moreNav.forEach(function (n) { %><a href="<%= n[0] %>"><%= n[1] %></a><% }) %>
+              </div>
+            </details>
+            <% if (isAdmin) { %>
+              <details class="nav-menu">
+                <summary>管理</summary>
+                <div class="nav-menu-panel">
+                  <% adminNav.forEach(function (n) { %><a href="<%= n[0] %>"><%= n[1] %></a><% }) %>
+                </div>
+              </details>
+            <% } %>
+          </nav>
+
+          <div class="topbar-right">
+            <form action="/search" method="get" class="search-form">
+              <input type="search" name="q" placeholder="作品名・サークル名で検索" value="" aria-label="検索">
+              <button type="submit" aria-label="検索">検索</button>
+            </form>
+            <% if (user) { %>
+              <details class="nav-menu user-menu">
+                <summary aria-label="アカウントメニュー">
+                  <span class="user-avatar-wrap">
+                    <img src="<%= user.image %>" alt="<%= displayName %>" class="user-avatar">
+                    <% if (typeof notificationCount !== 'undefined' && notificationCount && notificationCount > 0) { %>
+                      <span class="notif-badge" aria-label="未読返信 <%= notificationCount %>件"><%= notificationCount > 99 ? '99+' : notificationCount %></span>
+                    <% } %>
+                  </span>
+                </summary>
+                <div class="nav-menu-panel align-right">
+                  <span class="menu-user-name"><%= displayName %></span>
+                  <a href="/users/me">マイページ</a>
+                  <a href="/auth/logout">ログアウト</a>
+                </div>
+              </details>
+            <% } else { %>
+              <a href="/auth/google" class="btn-primary login-btn">ログイン</a>
+            <% } %>
+            <button type="button" class="menu-toggle" data-sidebar-toggle aria-controls="left-rail" aria-expanded="false" aria-label="メニューを開く">≡</button>
           </div>
-          <% if (user) { %>
-            <div class="user-info-top">
-              <a href="/users/me" class="user-avatar-wrap" aria-label="マイページ">
-                <img src="<%= user.image %>" alt="<%= displayName %>" class="user-avatar">
-                <% if (typeof notificationCount !== 'undefined' && notificationCount && notificationCount > 0) { %>
-                  <span class="notif-badge" aria-label="未読返信 <%= notificationCount %>件"><%= notificationCount > 99 ? '99+' : notificationCount %></span>
-                <% } %>
-              </a>
-              <span class="display-name"><%= displayName %></span>
-              <a href="/auth/logout" class="btn-secondary">ログアウト</a>
-            </div>
-          <% } else { %>
-             <a href="/auth/google" class="btn-primary">Googleでログイン</a>
-           <% } %>
         </div>
       </header>
+
+      <% if (typeof isHome !== 'undefined' && isHome) { %>
+      <section class="home-hero">
+        <div class="home-hero-inner">
+          <h1>同人ゲームのレビューと、<br>いま売れている作品。</h1>
+          <p>週間ランキング、レビュー、無料動画、ギャラリーをひとつにまとめました。</p>
+          <form action="/search" method="get" class="hero-search">
+            <input type="search" name="q" placeholder="ゲームタイトル、サークル名、キーワードで検索" aria-label="検索">
+            <button type="submit">検索</button>
+          </form>
+          <div class="hero-chips">
+            <a href="/products">商品レビュー</a>
+            <a href="/free-videos">無料動画</a>
+            <a href="/gallery">ギャラリー</a>
+            <a href="/videos">動画</a>
+            <a href="/updates">お知らせ</a>
+          </div>
+        </div>
+      </section>
+      <% } %>
 
       <main class="content-area">
         <style>
@@ -195,6 +196,23 @@
           <%- body %>
         </div>
       </main>
+
+      <section class="sponsor-strip" aria-label="スポンサーリンク">
+        <div class="sponsor-strip-inner">
+        <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_dojin_01.gif" target="_blank"><img src="https://www.dlsite.com/img/male/dojin/bn_pc_120_60_dojin_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
+          <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_dojin_01.gif" target="_blank"><img src="https://www.dlsite.com/img/female/dojin/bn_pc_120_60_dojin_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
+          <a rel="noopener sponsored" href="https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dbn_pc_120_60_eng_01.gif" target="_blank"><img src="https://www.dlsite.com/img/abroad/eng/bn_pc_120_60_eng_01.gif" alt="同人誌、同人ゲーム、同人ソフトのダウンロードショップ - DLsite" width="120" height="60" border="0" /></a>
+          <script>afqr={"type":"url","aid":"r18Hub","query":{"url":"https://dlaf.jp/maniax/dlaf/=/aid/r18Hub/url/https%3A%2F%2Fwww.dlsite.com%2Fmaniax%2F%3Futm_medium%3Daffiliate%26utm_campaign%3Dbnlink%26utm_content%3Dqr"}}</script><script src="//www.dlsite.com/js/afqr.min.js" charset="UTF-8"></script>
+
+          <% if (isAdultConfirmed && fanzaBannerUrl && fanzaBannerImgUrl) { %>
+            <a rel="noopener sponsored" href="/out?u=<%= encodeURIComponent(fanzaBannerUrl) %>&k=affiliate&s=left-rail&pos=10" target="_blank"><img src="<%= fanzaBannerImgUrl %>" alt="<%= fanzaBannerAlt %>" width="120" height="60" border="0" /></a>
+          <% } %>
+          <% if (isAdultConfirmed) { %>
+            <ins class="widget-banner"></ins>
+            <script class="widget-banner-script" src="https://widget-view.dmm.co.jp/js/banner_placement.js?affiliate_id=rurugamesJP-003&banner_id=136_120_240"></script>
+          <% } %>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -220,6 +238,19 @@
   <!-- admax interstitial -->
 
   <script>
+    // 現在ページのナビ項目を強調 / 開いているメニューを外側クリック・Escで閉じる
+    document.addEventListener('DOMContentLoaded', () => {
+      const path = window.location.pathname;
+      document.querySelectorAll('.top-nav > a, .nav-menu-panel a, .left-nav a').forEach((a) => {
+        const h = a.getAttribute('href');
+        if (!h) return;
+        if (h === path || (h !== '/' && path.startsWith(h + '/'))) a.setAttribute('aria-current', 'page');
+      });
+      const closeMenus = (except) => document.querySelectorAll('details.nav-menu[open]').forEach((d) => { if (d !== except) d.removeAttribute('open'); });
+      document.addEventListener('click', (e) => closeMenus(e.target.closest('details.nav-menu')));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(null); });
+    });
+
     // 外部URLリンクは別タブで開く
     document.addEventListener('DOMContentLoaded', () => {
       const anchors = document.querySelectorAll('a[href]');

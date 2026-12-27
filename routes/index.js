@@ -389,6 +389,7 @@ router.get('/', async (req, res) => {
 
     res.render('index', {
       title: 'トップ',
+      isHome: true,
       metaDescription: '成人向け同人PCゲームの最新記事・人気ランキング・おすすめ動画をまとめてチェックできます。',
       articles,
       latestGalleryImages,
