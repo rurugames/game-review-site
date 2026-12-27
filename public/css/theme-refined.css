@@ -472,3 +472,9 @@ body .no-products { color: var(--muted); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* お知らせの強調記事（インラインの青紫枠・背景）を中立のグレーに */
+body .content-body article[style*="99,102,241"] {
+  border-color: var(--line-strong) !important;
+  background: var(--surface) !important;
+}
