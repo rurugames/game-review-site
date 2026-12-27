@@ -1,0 +1,356 @@
+/* ============================================================
+   REFINED — ミニマル洗練テーマ（2026-12）
+   style.css の後に読み込み、既存クラス名はそのままに見た目だけ上書きする層。
+   方針: グラデーション・発光・常時アニメを外し、
+         余白・文字組み・1px の罫線・単色アクセントで見せる。
+   ============================================================ */
+
+:root {
+  --bg: #0e0f12;
+  --surface: #15171c;
+  --surface-2: #1b1e24;
+  --line: #262a32;
+  --line-strong: #353a45;
+  --text: #e9e8e4;
+  --muted: #8b8f9a;
+  --accent: #6f5fe6;        /* 塗り（白文字が乗る） */
+  --accent-text: #b9afff;   /* 暗背景上の文字・リンク */
+
+  /* style.css 側の既存トークンを単色に差し替え */
+  --primary-color: var(--accent-text);
+  --primary-hover: #8a7df0;
+  --primary-light: var(--accent-text);
+  --background: var(--bg);
+  --background-light: var(--surface);
+  --card-background: var(--surface);
+  --card-hover: var(--surface-2);
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --text-muted: #6a6e79;
+  --border-color: var(--line);
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-glow: none;
+  --glow-pink: none;
+  --gradient-1: var(--accent);
+  --gradient-2: var(--accent);
+  --gradient-3: var(--accent);
+  --glass-bg: var(--surface);
+  --glass-border: var(--line);
+  --radius-card: 10px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Foundation ---------- */
+::selection { background: rgba(111, 95, 230, 0.5); color: #fff; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 6px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #4a505e; }
+
+body {
+  font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yu Gothic UI', Meiryo, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+  font-feature-settings: 'palt';
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { letter-spacing: -0.005em; line-height: 1.4; font-weight: 700; }
+
+a { transition: color 0.2s var(--ease-out); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Left rail ---------- */
+.left-rail {
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.left-rail .site-title .site-icon {
+  border-radius: 10px;
+  box-shadow: none;
+  transition: opacity 0.2s var(--ease-out);
+}
+.left-rail .site-title a:hover .site-icon { opacity: 0.8; }
+.left-rail .site-title .title-text {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
+  animation: none;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.left-nav li { margin: 0.1rem 0.4rem; width: auto; }
+.left-nav a {
+  position: relative;
+  border-radius: 8px;
+  padding: 0.5rem 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+}
+.left-nav a::before { display: none; }
+.left-nav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+  transform: none;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  background: rgba(14, 15, 18, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.search-form input[type="search"] {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+}
+.search-form input[type="search"]::placeholder { color: var(--muted); }
+.search-form input[type="search"]:focus {
+  outline: none;
+  border-color: var(--accent-text);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.search-form button {
+  background: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s var(--ease-out);
+}
+.search-form button:hover { background: var(--primary-hover); transform: none; box-shadow: none; filter: none; }
+
+/* ログインなどのヘッダー内ボタンの余白 */
+.topbar .btn-primary { padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.85rem; }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 14px;
+  color: var(--text);
+  padding: 2.25rem 1.5rem;
+}
+.hero::before { display: none; }
+.top-area .hero { border-radius: 14px; }
+.hero h1 { font-weight: 700; letter-spacing: -0.01em; }
+.hero p { color: var(--muted); }
+
+/* ---------- Cards ---------- */
+.ranking-card,
+.article-card,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out);
+}
+.ranking-card:hover,
+.article-card:hover {
+  transform: none;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+/* カバー画像: ホバーでごく控えめにズームするだけ */
+.ranking-card .cover img,
+.article-image img {
+  transition: transform 0.6s var(--ease-out);
+  filter: none;
+}
+.ranking-card:hover .cover img,
+.article-card:hover .article-image img {
+  transform: scale(1.03);
+  filter: none;
+}
+.ranking-card .cover::after { display: none; }
+
+/* ---------- Rank badges — 単色 ---------- */
+.rank-badge,
+.article-card .rank-badge:not(.rank-1):not(.rank-2):not(.rank-3) {
+  background: rgba(14, 15, 18, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  box-shadow: none;
+  letter-spacing: 0.02em;
+}
+.rank-badge.rank-1,
+.article-card .rank-badge.rank-1 {
+  background: #e6c76a; color: #1d1807; border-color: transparent; box-shadow: none; animation: none;
+}
+.rank-badge.rank-2,
+.article-card .rank-badge.rank-2 {
+  background: #c9cdd6; color: #14161b; border-color: transparent; box-shadow: none;
+}
+.rank-badge.rank-3,
+.article-card .rank-badge.rank-3 {
+  background: #cf9a6b; color: #1f1308; border-color: transparent; box-shadow: none;
+}
+.rank-overlay .rank { background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: none; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 0.2s var(--ease-out);
+}
+.btn-primary::after { display: none; }
+.btn-primary:hover { background: var(--primary-hover); transform: none; box-shadow: none; filter: none; }
+
+.btn-secondary,
+.btn-edit {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.btn-secondary:hover,
+.btn-edit:hover { background: var(--surface-2); border-color: #4a505e; transform: none; }
+
+.btn-delete { transition: opacity 0.2s var(--ease-out); }
+.btn-delete:hover { transform: none; box-shadow: none; opacity: 0.85; }
+
+/* アフィリエイト導線は一番目立たせる（ここだけ暖色を残す） */
+.btn-affiliate,
+.btn-dlsite,
+.btn-dlsite-small {
+  background: #e5484d;
+  color: #fff;
+  border: none;
+  box-shadow: none;
+  font-weight: 700;
+  transition: background 0.2s var(--ease-out);
+}
+.btn-affiliate:hover,
+.btn-dlsite:hover,
+.btn-dlsite-small:hover { background: #f05a5f; transform: none; box-shadow: none; }
+
+/* ---------- Tags ---------- */
+.tag, .tag-small {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.tag:hover, .tag-small:hover {
+  background: transparent;
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  transform: none;
+}
+
+/* ---------- Section titles ---------- */
+.section-title {
+  display: block;
+  padding-bottom: 0.6rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.section-title::after { display: none; }
+
+/* ---------- Tables ---------- */
+.articles-table { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.articles-table thead th { background: var(--surface); border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+.articles-table tbody tr { transition: background 0.2s var(--ease-out); }
+.articles-table tbody tr:hover { background: var(--surface); }
+
+/* ---------- Forms ---------- */
+.form-group input,
+.form-group textarea,
+.form-group select,
+.comment-form textarea {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  transition: border-color 0.2s var(--ease-out);
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus,
+.comment-form textarea:focus {
+  outline: none;
+  border-color: var(--accent-text);
+  box-shadow: none;
+}
+
+/* ---------- Comments ---------- */
+.comment-item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; transition: border-color 0.2s var(--ease-out); }
+.comment-item:hover { border-color: var(--line-strong); }
+
+/* ---------- Pagination / filters ---------- */
+.pagination .page-btn,
+.page-btn,
+.per-button {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+.pagination .page-btn:hover:not(.disabled),
+.page-btn:hover:not(.disabled),
+.per-button:hover { background: var(--surface-2); border-color: var(--line-strong); transform: none; }
+.pagination .page-btn.active,
+.page-btn.active,
+.per-button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+.filter-bar { background: var(--surface); border: 1px solid var(--line); box-shadow: none; }
+.hero-card { background: var(--surface); box-shadow: none; }
+
+/* ヘルプ等のグラデ文字は単色に */
+.help-hero-left h1,
+.logo {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--text);
+}
+.help-icon:hover { transform: none; box-shadow: none; }
+
+/* ランキング横スクロール系 */
+.ranking-grid::-webkit-scrollbar-thumb { background: var(--line-strong); border: none; }
+.ranking-dot.active { background: var(--accent-text); box-shadow: none; }
+
+/* ---------- Footer ---------- */
+.footer { border-top: 1px solid var(--line); background: transparent; }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
