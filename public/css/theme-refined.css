@@ -343,6 +343,81 @@ a { transition: color 0.2s var(--ease-out); }
 .ranking-grid::-webkit-scrollbar-thumb { background: var(--line-strong); border: none; }
 .ranking-dot.active { background: var(--accent-text); box-shadow: none; }
 
+/* ---------- ページ内 <style> で白く直書きされたカード類を暗い面に揃える ----------
+   各 ejs の <style> は本文側にあり後勝ちになるため、body を付けて詳細度を上げる。 */
+body .series-card,
+body .latest-image-card,
+body .fv-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out);
+}
+body .series-card:hover,
+body .latest-image-card:hover,
+body .fv-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+body .series-info,
+body .latest-image-info { background: transparent; color: var(--muted); }
+body .series-name { color: var(--text); }
+body .series-count { color: var(--muted); }
+body .series-cover,
+body .fv-card-thumb { background: var(--surface-2); }
+body .series-cover-placeholder { background: var(--surface-2); color: var(--muted); }
+body .fv-card-thumb-placeholder { background: var(--surface-2); }
+body .fv-tag { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+body .latest-images-grid::-webkit-scrollbar-thumb { background: var(--line-strong); }
+body .gd-tag { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+body .gd-desc { color: var(--muted); }
+body .gd-like-section,
+body .login-prompt,
+body .comment-form-wrap,
+body .comment-item { background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+body .comment-form-wrap textarea { background: var(--bg); color: var(--text); border-color: var(--line); }
+body .comment-form-wrap textarea:focus { border-color: var(--accent-text); }
+body .btn-like,
+body .btn-bookmark { background: transparent; }
+body .btn-post-comment { background: var(--accent); }
+body .btn-post-comment:hover { background: var(--primary-hover); }
+body .login-prompt a { color: var(--accent-text); }
+
+/* 商品一覧・ギャラリー一覧（シリーズ/タグ）・無料動画詳細 */
+body .product-card,
+body .gallery-item { background: var(--surface); border: 1px solid var(--line); box-shadow: none; transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out); }
+body .product-card:hover,
+body .gallery-item:hover { transform: none; box-shadow: none; background: var(--surface-2); border-color: var(--line-strong); }
+body .product-card-thumb,
+body .product-card-thumb-placeholder { background: var(--surface-2); }
+body .gallery-info { background: transparent; }
+body .gallery-title,
+body .gd-comments h2,
+body .comment-text { color: var(--text); }
+body .gd-comments h2 { border-bottom-color: var(--line); }
+body .comment-author { color: var(--muted); }
+body .gallery-tags,
+body .gallery-footer,
+body .product-card-meta,
+body .gs-breadcrumb,
+body .gs-breadcrumb a { color: var(--muted); }
+body .gallery-tag { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+body .fv-card-title a,
+body .product-card-title a,
+body .admin-fv-title a { color: var(--text); }
+body .fv-card-title a:hover,
+body .product-card-title a:hover { color: var(--accent-text); }
+body .pagination a,
+body .pagination span { border-color: var(--line); color: var(--text); }
+body .pagination span.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+body .fv-description { color: var(--text); }
+
+/* 関連動画ウィジェット（紫がかった面を中立のグレーに） */
+body .rec-video-widget { background: var(--surface); border: 1px solid var(--line); }
+body .rec-video-widget:hover { background: var(--surface-2); }
+
 /* ---------- Footer ---------- */
 .footer { border-top: 1px solid var(--line); background: transparent; }
 
