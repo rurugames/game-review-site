@@ -484,3 +484,8 @@ body .content-body article[style*="99,102,241"] {
 .filter-grid { min-width: 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .filter-actions { flex-shrink: 0; }
 .filter-actions .btn-primary, .filter-actions .btn-secondary { white-space: nowrap; }
+.filter-item { min-width: 0; }
+.price-inputs input, .date-inputs input { flex: 1 1 0; width: auto; min-width: 0; }
+.filter-grid { flex: 1 1 640px; grid-template-columns: minmax(130px, 1fr) minmax(190px, 1.2fr) minmax(260px, 1.6fr); }
+.date-inputs input { min-width: 112px; }
+@media (max-width: 720px) { .filter-grid { flex-basis: 100%; grid-template-columns: 1fr; } }
