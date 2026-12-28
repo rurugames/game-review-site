@@ -305,9 +305,11 @@ router.get('/', async (req, res) => {
         .limit(20)
         .allowDiskUse(true)
         .lean();
-    const latestGalleryImages = await GalleryImage.find({ status: 'published' })
-      .sort({ uploadDate: -1 })
-      .limit(5);
+    const latestGalleryImages = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY !== '0'
+      ? []
+      : await GalleryImage.find({ status: 'published' })
+          .sort({ uploadDate: -1 })
+          .limit(5);
 
     // YouTube Data API v3
     const youtubeChannelId = process.env.YOUTUBE_CHANNEL_ID || '';

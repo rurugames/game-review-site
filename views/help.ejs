@@ -4,7 +4,7 @@
       <div class="help-hero-left">
         <h1>R18Hub へようこそ</h1>
         <p class="lead">同人・成人向け作品のレビューと FANZA 無料動画をまとめて楽しめるサイトです。気になる作品を素早く探して、購入判断の参考にしてください。</p>
-        <a href="/gallery" class="btn-primary">ギャラリーを見る</a>
+        <% if (disablePublicGallery) { %><a href="/products" class="btn-primary">商品レビューを見る</a><% } else { %><a href="/gallery" class="btn-primary">ギャラリーを見る</a><% } %>
       </div>
       <div class="help-hero-right">
         <div class="hero-card">

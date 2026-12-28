@@ -75,6 +75,7 @@
 </head>
 <body class="<%= (typeof isHome !== 'undefined' && isHome) ? 'is-home' : '' %>">
   <% const mainNav = [['/', 'ホーム'], ['/products', '商品レビュー'], ['/free-videos', '無料動画'], ['/gallery', 'ギャラリー'], ['/videos', '動画']];
+     if (disablePublicGallery) mainNav.splice(mainNav.findIndex(function(n){ return n[0] === '/gallery'; }), 1);
      if (!disablePublicArticles) mainNav.push(['/articles', '記事一覧']);
      const moreNav = [['/inkocchi', 'インコっち🐦'], ['/koma', 'Komaアプリ📱'], ['/updates', 'お知らせ'], ['/help', 'ヘルプ']];
      const adminNav = [['/dashboard', 'ダッシュボード'], ['/admin/products', '商品レビュー管理'], ['/admin/free-videos', '無料動画管理'], ['/gallery/admin', 'ギャラリー管理']]; %>
@@ -159,7 +160,7 @@
       <section class="home-hero">
         <div class="home-hero-inner">
           <h1>同人ゲームのレビューと、<br>いま売れている作品。</h1>
-          <p>週間ランキング、レビュー、無料動画、ギャラリーをひとつにまとめました。</p>
+          <p>週間ランキング、レビュー、無料動画<%= disablePublicGallery ? '' : '、ギャラリー' %>をひとつにまとめました。</p>
           <form action="/search" method="get" class="hero-search">
             <input type="search" name="q" placeholder="ゲームタイトル、サークル名、キーワードで検索" aria-label="検索">
             <button type="submit">検索</button>
@@ -167,7 +168,7 @@
           <div class="hero-chips">
             <a href="/products">商品レビュー</a>
             <a href="/free-videos">無料動画</a>
-            <a href="/gallery">ギャラリー</a>
+            <% if (!disablePublicGallery) { %><a href="/gallery">ギャラリー</a><% } %>
             <a href="/videos">動画</a>
             <a href="/updates">お知らせ</a>
           </div>

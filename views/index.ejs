@@ -92,7 +92,7 @@
 </section>
 <% } %>
 
-<% if (typeof latestGalleryImages !== 'undefined' && latestGalleryImages && latestGalleryImages.length > 0) { %>
+<% if (!disablePublicGallery && typeof latestGalleryImages !== 'undefined' && latestGalleryImages && latestGalleryImages.length > 0) { %>
 <section class="gallery-section page-section">
   <div class="page-header" style="justify-content: space-between; display: flex; align-items: center;">
     <h2 class="section-title">新着ギャラリー画像</h2>

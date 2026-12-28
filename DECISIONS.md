@@ -527,3 +527,8 @@
 - `/search` は記事（`$text`）だけを検索していたため、公開記事停止中（`EMERGENCY_DISABLE_PUBLIC_ARTICLES`）は常に0件だった。
 - 記事停止中は記事を検索せず、`Product`（title/body/genre）と `FreeVideo`（title/description/maker/series/tags/actress）を部分一致で検索する。ジャンル絞り込みは商品のみ（価格・リリース日の項目は商品に無いため未対応）。
 - 検索フィルタのボタンがはみ出さないよう `theme-refined.css` を調整。
+
+## 2026-12-29 ギャラリーを一旦公開停止
+- 公開側の `/gallery`（一覧・詳細・シリーズ・タグ・いいね/ブックマーク/コメント）は 410「一時停止中」を返す。`/gallery/admin` 系の管理画面は停止中も使える。
+- 停止中はナビ・フッター・トップの新着画像・ヘルプのボタン・マイページのブックマーク欄を隠し、`robots.txt` で `Disallow: /gallery`、サイトマップからも除外、noindex。
+- 再開するには Render の環境変数 `EMERGENCY_DISABLE_PUBLIC_GALLERY=0` を設定する（記事の `EMERGENCY_DISABLE_PUBLIC_ARTICLES` と同じ方式で、既定は停止）。

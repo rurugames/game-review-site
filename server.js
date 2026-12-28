@@ -71,6 +71,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ASSET_VERSION = String(process.env.ASSET_VERSION || packageJson.version || '1').trim();
 const DISABLE_PUBLIC_ARTICLES = process.env.EMERGENCY_DISABLE_PUBLIC_ARTICLES !== '0';
+// ギャラリーの公開停止（再開するには EMERGENCY_DISABLE_PUBLIC_GALLERY=0）。管理画面 /gallery/admin は停止中も使える
+const DISABLE_PUBLIC_GALLERY = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY !== '0';
 const ENABLE_TRAFFIC_MONITOR = process.env.ENABLE_TRAFFIC_MONITOR !== '0';
 const http = require('http');
 const server = http.createServer(app);
@@ -199,6 +201,7 @@ app.use(async (req, res, next) => {
   res.locals.user = req.user || null;
   res.locals.assetVersion = ASSET_VERSION;
   res.locals.disablePublicArticles = DISABLE_PUBLIC_ARTICLES;
+  res.locals.disablePublicGallery = DISABLE_PUBLIC_GALLERY;
   res.locals.adminDisplayNames = ADMIN_DISPLAY_NAMES;
   res.locals.isAdmin = !!(req.user && isAdminEmail(req.user.email));
   if (req.user) {
@@ -288,6 +291,7 @@ app.use(async (req, res, next) => {
     p.startsWith('/events') ||
     p === '/videos/fc2' ||
     (DISABLE_PUBLIC_ARTICLES && p === '/articles') ||
+    (DISABLE_PUBLIC_GALLERY && p.startsWith('/gallery')) ||
     /^\/articles\/.+\/edit$/.test(p) ||
     p === '/articles/new';
   res.locals.metaRobots = isNoindex ? 'noindex,nofollow' : 'index,follow';
@@ -319,6 +323,7 @@ app.get('/robots.txt', (req, res) => {
     'Disallow: /adult/',
     'Disallow: /videos/fc2',
     ...(DISABLE_PUBLIC_ARTICLES ? ['Disallow: /articles'] : []),
+    ...(DISABLE_PUBLIC_GALLERY ? ['Disallow: /gallery'] : []),
     'Allow: /',
     siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml` : null,
     '',
@@ -369,7 +374,7 @@ app.get('/sitemap.xml', async (req, res) => {
 
     let complete = true;
     try {
-      const images = await GalleryImage.find({ status: 'published' })
+      const images = DISABLE_PUBLIC_GALLERY ? [] : await GalleryImage.find({ status: 'published' })
         .select('_id r2Key r2Url uploadDate')
         .sort({ uploadDate: -1 })
         .limit(MAX_IMAGES)
@@ -411,6 +416,26 @@ app.use('/events', require('./routes/events'));
 app.use('/csv', require('./routes/csv'));
 app.use('/out', require('./routes/out'));
 app.use('/dashboard', require('./routes/dashboard'));
+app.use('/gallery', (req, res, next) => {
+  if (!DISABLE_PUBLIC_GALLERY || req.path === '/admin' || req.path.startsWith('/admin/')) return next();
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  return res.status(410).type('text/html; charset=utf-8').send(`<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ギャラリーは一時停止中です</title>
+  </head>
+  <body style="font-family:sans-serif;background:#0e0f12;color:#e9e8e4;display:grid;place-items:center;min-height:100vh;margin:0;">
+    <main style="text-align:center;padding:1.5rem;">
+      <h1 style="font-size:1.4rem;">ギャラリーは一時停止中です</h1>
+      <p style="color:#8b8f9a;">再開までしばらくお待ちください。</p>
+      <p><a href="/" style="color:#b9afff;">トップへ戻る</a></p>
+    </main>
+  </body>
+</html>`);
+});
 app.use('/gallery', require('./routes/gallery'));
 app.use('/inkocchi', require('./routes/inkocchi'));
 app.use('/koma', require('./routes/koma'));
