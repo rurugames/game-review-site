@@ -507,3 +507,21 @@ body .content-body article[style*="99,102,241"] {
 .gallery-tile:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gallery-admin-pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; color: var(--muted); }
 .gallery-admin-pager a { color: var(--accent-text); padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; }
+
+/* ギャラリー管理：表示モード／削除モード */
+.gallery-mode { display: inline-flex; gap: 0; margin-bottom: 1rem; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+.gallery-mode-btn { background: var(--surface); color: var(--muted); border: 0; padding: .55rem 1rem; font-size: .88rem; cursor: pointer; }
+.gallery-mode-btn + .gallery-mode-btn { border-left: 1px solid var(--line-strong); }
+.gallery-mode-btn.is-active { background: var(--accent); color: #fff; }
+.gallery-mode-btn.is-active:last-child { background: #e5484d; }
+.gallery-admin-grid[data-mode="view"] .gallery-tile-check { display: none; }
+.gallery-admin-grid[data-mode="view"] .gallery-tile { cursor: zoom-in; }
+.gallery-admin-bar[hidden], .gallery-lightbox[hidden] { display: none; }
+.gallery-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; background: rgba(8,9,11,.92); }
+.gallery-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; min-width: 0; }
+.gallery-lightbox img { max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; border-radius: 6px; }
+.gallery-lightbox figcaption { color: var(--muted); font-size: .85rem; }
+.gallery-lb-nav, .gallery-lb-close { background: transparent; border: 0; color: #fff; cursor: pointer; font-size: 2.2rem; line-height: 1; padding: 1rem; opacity: .75; }
+.gallery-lb-nav:hover, .gallery-lb-close:hover { opacity: 1; }
+.gallery-lb-close { position: absolute; top: 8px; right: 8px; font-size: 1.4rem; }
+@media (max-width: 600px) { .gallery-lightbox { grid-template-columns: 40px 1fr 40px; } .gallery-mode { display: flex; } .gallery-mode-btn { flex: 1; } }
