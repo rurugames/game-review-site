@@ -519,7 +519,7 @@ body .content-body article[style*="99,102,241"] {
 .gallery-admin-bar[hidden], .gallery-lightbox[hidden] { display: none; }
 .gallery-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; background: rgba(8,9,11,.92); }
 .gallery-lightbox figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; min-width: 0; }
-.gallery-lightbox img { max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; border-radius: 6px; }
+.gallery-lightbox img { cursor: zoom-out; max-width: 100%; max-height: calc(100vh - 90px); object-fit: contain; border-radius: 6px; }
 .gallery-lightbox figcaption { color: var(--muted); font-size: .85rem; }
 .gallery-lb-nav, .gallery-lb-close { background: transparent; border: 0; color: #fff; cursor: pointer; font-size: 2.2rem; line-height: 1; padding: 1rem; opacity: .75; }
 .gallery-lb-nav:hover, .gallery-lb-close:hover { opacity: 1; }

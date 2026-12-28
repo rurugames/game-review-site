@@ -114,9 +114,9 @@
   });
   if (lb) {
     lb.addEventListener('click', function (e) {
-      if (e.target === lb || e.target.closest('.gallery-lb-close')) closeLb();
-      else if (e.target.closest('.gallery-lb-prev')) showAt(cur - 1);
+      if (e.target.closest('.gallery-lb-prev')) showAt(cur - 1);
       else if (e.target.closest('.gallery-lb-next')) showAt(cur + 1);
+      else closeLb();   // 絵・背景・✕のどこをクリックしても閉じる
     });
     document.addEventListener('keydown', function (e) {
       if (lb.hidden) return;
