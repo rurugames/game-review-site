@@ -184,9 +184,11 @@ router.get('/admin', ensureAdmin, async (req, res) => {
     const PER_PAGE = 96;
     const folder = String(req.query.folder || '').trim();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const status = ['published', 'draft'].includes(req.query.status) ? req.query.status : '';
     const filter = folder ? { r2Key: new RegExp('^' + escapeRegex(folder) + '/') } : {};
+    if (status) filter.status = status;
 
-    const [total, images, folderRows, recentCommentsCount] = await Promise.all([
+    const [total, images, folderRows, recentCommentsCount, hiddenCount] = await Promise.all([
       GalleryImage.countDocuments(filter),
       GalleryImage.find(filter)
         .sort({ uploadDate: -1, _id: -1 })
@@ -202,12 +204,13 @@ router.get('/admin', ensureAdmin, async (req, res) => {
       GalleryComment.countDocuments({
         createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
       }),
+      GalleryImage.countDocuments({ status: 'draft' }),
     ]);
     const folders = folderRows.map((r) => ({ name: r._id, count: r.count }));
     const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
     res.render('admin/gallery', {
       title: 'ギャラリー管理', images, recentCommentsCount,
-      folders, folder, page, totalPages, total, perPage: PER_PAGE,
+      folders, folder, status, hiddenCount, page, totalPages, total, perPage: PER_PAGE,
     });
   } catch (err) {
     console.error('gallery admin error:', err);
@@ -223,6 +226,22 @@ router.post('/admin/sync-r2', ensureAdmin, async (req, res) => {
   } catch (err) {
     console.error('R2 sync error:', err);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// 非表示／再表示（削除はしない。公開側は status:'published' だけを表示する）
+router.post('/admin/set-visibility', ensureAdmin, async (req, res) => {
+  try {
+    const imageIds = Array.isArray(req.body.imageIds) ? req.body.imageIds.filter(Boolean) : [];
+    if (imageIds.length === 0) {
+      return res.status(400).json({ success: false, error: '画像を選択してください' });
+    }
+    const status = req.body.visible ? 'published' : 'draft';
+    const result = await GalleryImage.updateMany({ _id: { $in: imageIds } }, { $set: { status } });
+    return res.json({ success: true, status, updatedCount: result.modifiedCount || 0 });
+  } catch (err) {
+    console.error('Gallery set-visibility error:', err);
+    return res.status(500).json({ success: false, error: '更新に失敗しました' });
   }
 });
 

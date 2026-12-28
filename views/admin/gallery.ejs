@@ -2,7 +2,7 @@
   <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
     <div>
       <h1 class="section-title">ギャラリー管理</h1>
-      <p class="section-lead">管理者のみ表示 &nbsp;|&nbsp; <%= folder ? 'フォルダ「' + folder + '」' : '全体' %> <strong><%= total %></strong> 件 &nbsp;|&nbsp; 直近30日のコメント <strong><%= recentCommentsCount %></strong> 件</p>
+      <p class="section-lead">管理者のみ表示 &nbsp;|&nbsp; <%= folder ? 'フォルダ「' + folder + '」' : '全体' %> <strong><%= total %></strong> 件（うち非表示 <strong><%= hiddenCount %></strong> 件） &nbsp;|&nbsp; 直近30日のコメント <strong><%= recentCommentsCount %></strong> 件</p>
     </div>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
       <button id="syncR2Btn" class="btn-primary">R2同期</button>
@@ -18,27 +18,38 @@
         <option value="<%= f.name %>" <%= f.name === folder ? 'selected' : '' %>><%= f.name %>（<%= f.count %>）</option>
       <% }); %>
     </select>
+    <label for="statusSel">表示状態</label>
+    <select id="statusSel" name="status" onchange="this.form.submit()">
+      <option value="">すべて</option>
+      <option value="published" <%= status === 'published' ? 'selected' : '' %>>表示中のみ</option>
+      <option value="draft" <%= status === 'draft' ? 'selected' : '' %>>非表示のみ</option>
+    </select>
   </form>
 
   <% if (images && images.length > 0) { %>
     <div class="gallery-mode" role="group" aria-label="操作モード">
       <button type="button" id="modeView" class="gallery-mode-btn is-active" aria-pressed="true">表示モード（クリックで原寸表示）</button>
+      <button type="button" id="modeHide" class="gallery-mode-btn" aria-pressed="false">非表示モード（クリックで選択）</button>
       <button type="button" id="modeDelete" class="gallery-mode-btn" aria-pressed="false">削除モード（クリックで選択）</button>
     </div>
 
+    <p id="modeHint" class="gallery-mode-hint" hidden></p>
     <div class="gallery-admin-bar" id="deleteBar" hidden>
       <button id="selectAllBtn" class="btn-secondary" type="button">このページを全選択</button>
       <button id="deselectAllBtn" class="btn-secondary" type="button">全解除</button>
       <span id="selectedCount" class="gallery-selected-count"></span>
+      <button id="hideSelectedBtn" class="btn-secondary" type="button" hidden>非表示にする</button>
+      <button id="showSelectedBtn" class="btn-secondary" type="button" hidden>表示に戻す</button>
       <button id="deleteSelectedBtn" class="btn-delete" type="button" style="display:none;">削除</button>
     </div>
 
     <div class="gallery-admin-grid" id="galleryGrid" data-mode="view">
       <% images.forEach(function(image) { %>
-        <label class="gallery-tile" title="<%= image.title %>">
+        <label class="gallery-tile<%= image.status === 'draft' ? ' is-hidden' : '' %>" title="<%= image.title %><%= image.status === 'draft' ? '（非表示中）' : '' %>">
           <input type="checkbox" class="gallery-checkbox" value="<%= image._id %>">
           <img src="<%= image.r2Url %>" alt="<%= image.title %>" loading="lazy" decoding="async" data-full="<%= image.r2Url %>">
           <span class="gallery-tile-check" aria-hidden="true">✓</span>
+          <% if (image.status === 'draft') { %><span class="gallery-tile-badge">非表示</span><% } %>
           <span class="gallery-tile-name"><%= image.title %></span>
         </label>
       <% }); %>
@@ -46,7 +57,7 @@
 
     <% if (totalPages > 1) { %>
       <nav class="gallery-admin-pager" aria-label="ページ送り">
-        <% const q = folder ? '&folder=' + encodeURIComponent(folder) : ''; %>
+        <% const q = (folder ? '&folder=' + encodeURIComponent(folder) : '') + (status ? '&status=' + status : ''); %>
         <% if (page > 1) { %><a href="/gallery/admin?page=<%= page - 1 %><%= q %>">前へ</a><% } %>
         <span><%= page %> / <%= totalPages %></span>
         <% if (page < totalPages) { %><a href="/gallery/admin?page=<%= page + 1 %><%= q %>">次へ</a><% } %>
@@ -73,21 +84,48 @@
   const deleteBar = document.getElementById('deleteBar');
   const modeView = document.getElementById('modeView');
   const modeDelete = document.getElementById('modeDelete');
+  const modeHide = document.getElementById('modeHide');
+  const hideSelectedBtn = document.getElementById('hideSelectedBtn');
+  const showSelectedBtn = document.getElementById('showSelectedBtn');
   function setMode(mode) {
     if (!grid) return;
     grid.dataset.mode = mode;
-    deleteBar.hidden = mode !== 'delete';
-    modeView.classList.toggle('is-active', mode === 'view');
-    modeDelete.classList.toggle('is-active', mode === 'delete');
-    modeView.setAttribute('aria-pressed', String(mode === 'view'));
-    modeDelete.setAttribute('aria-pressed', String(mode === 'delete'));
-    if (mode === 'view') {   // 表示モードに戻ったら選択は解除（誤削除の防止）
-      document.querySelectorAll('.gallery-checkbox').forEach(c => { c.checked = false; });
-      updateDeleteBtn();
-    }
+    deleteBar.hidden = mode === 'view';
+    [['view', modeView], ['hide', modeHide], ['delete', modeDelete]].forEach(function (m) {
+      m[1].classList.toggle('is-active', mode === m[0]);
+      m[1].setAttribute('aria-pressed', String(mode === m[0]));
+    });
+    hideSelectedBtn.hidden = showSelectedBtn.hidden = mode !== 'hide';
+    const hint = document.getElementById('modeHint');
+    hint.hidden = mode === 'view';
+    hint.textContent = mode === 'hide'
+      ? '選んだ画像を公開ギャラリーに出さないようにします（画像は消えません。いつでも「表示に戻す」で戻せます）。'
+      : mode === 'delete' ? '選んだ画像を R2 の原画像ごと削除します。取り消せません。' : '';
+    // モードを切り替えたら選択は必ず解除（非表示のつもりで選んだ画像を、そのまま削除してしまわないため）
+    document.querySelectorAll('.gallery-checkbox').forEach(c => { c.checked = false; });
+    updateDeleteBtn();
   }
   if (modeView) modeView.addEventListener('click', () => setMode('view'));
   if (modeDelete) modeDelete.addEventListener('click', () => setMode('delete'));
+  if (modeHide) modeHide.addEventListener('click', () => setMode('hide'));
+  async function setVisibility(visible) {
+    const ids = Array.from(document.querySelectorAll('.gallery-checkbox:checked')).map(c => c.value);
+    if (ids.length === 0) { alert('画像を選択してください。'); return; }
+    try {
+      const res = await fetch('/gallery/admin/set-visibility', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageIds: ids, visible: visible }),
+      });
+      const data = await res.json();
+      if (data.success) location.reload();
+      else alert('更新失敗: ' + (data.error || '不明なエラー'));
+    } catch (e) {
+      alert('更新に失敗しました。');
+    }
+  }
+  if (hideSelectedBtn) hideSelectedBtn.addEventListener('click', () => setVisibility(false));
+  if (showSelectedBtn) showSelectedBtn.addEventListener('click', () => setVisibility(true));
 
   // ライトボックス（原寸表示）
   const lb = document.getElementById('galleryLightbox');
@@ -138,7 +176,7 @@
   function updateDeleteBtn() {
     const n = getChecked().length;
     if (deleteSelectedBtn) {
-      deleteSelectedBtn.style.display = n > 0 ? '' : 'none';
+      deleteSelectedBtn.style.display = (n > 0 && grid.dataset.mode === 'delete') ? '' : 'none';
       deleteSelectedBtn.textContent = n + '件を削除';
     }
     const counter = document.getElementById('selectedCount');

@@ -86,7 +86,7 @@ router.get('/:id', ensureAuth, async (req, res) => {
       .lean();
 
     // 自分のブックマーク画像一覧
-    const bookmarkedImages = await GalleryImage.find({ bookmarks: uid })
+    const bookmarkedImages = await GalleryImage.find({ bookmarks: uid, status: 'published' })
       .sort({ createdAt: -1 })
       .lean();
 

@@ -396,7 +396,7 @@ app.get('/sitemap.xml', async (req, res) => {
 });
 
 // SNS のカードを作る相手には題名と露骨でない絵だけを返し、本物の検索ロボットは年齢確認を通す（middleware/botAccess.js）
-app.use(socialCard({ findImage: (id) => GalleryImage.findById(id).lean() }));
+app.use(socialCard({ findImage: (id) => GalleryImage.findOne({ _id: id, status: 'published' }).lean() }));
 app.use(searchBotAccess());
 app.use(requireSiteAdultConfirmation({
   allowPrefixes: ['/adult', '/auth'],
