@@ -181,15 +181,34 @@ function escapeRegex(str) {
 // --- ギャラリー管理ページ（管理者のみ）---
 router.get('/admin', ensureAdmin, async (req, res) => {
   try {
-    const images = await GalleryImage.find({})
-      .sort({ uploadDate: -1, _id: -1 })
-      .limit(200)
-      .select('title r2Url r2Key tags uploadDate status views')
-      .lean();
-    const recentCommentsCount = await GalleryComment.countDocuments({
-      createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
+    const PER_PAGE = 96;
+    const folder = String(req.query.folder || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const filter = folder ? { r2Key: new RegExp('^' + escapeRegex(folder) + '/') } : {};
+
+    const [total, images, folderRows, recentCommentsCount] = await Promise.all([
+      GalleryImage.countDocuments(filter),
+      GalleryImage.find(filter)
+        .sort({ uploadDate: -1, _id: -1 })
+        .skip((page - 1) * PER_PAGE)
+        .limit(PER_PAGE)
+        .select('title r2Url r2Key tags uploadDate status views')
+        .lean(),
+      GalleryImage.aggregate([
+        { $match: { r2Key: /\// } },
+        { $group: { _id: { $arrayElemAt: [{ $split: ['$r2Key', '/'] }, 0] }, count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+      GalleryComment.countDocuments({
+        createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
+      }),
+    ]);
+    const folders = folderRows.map((r) => ({ name: r._id, count: r.count }));
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+    res.render('admin/gallery', {
+      title: 'ギャラリー管理', images, recentCommentsCount,
+      folders, folder, page, totalPages, total, perPage: PER_PAGE,
     });
-    res.render('admin/gallery', { title: 'ギャラリー管理', images, recentCommentsCount });
   } catch (err) {
     console.error('gallery admin error:', err);
     res.status(500).send('サーバーエラーが発生しました');

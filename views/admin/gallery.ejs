@@ -2,7 +2,7 @@
   <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
     <div>
       <h1 class="section-title">ギャラリー管理</h1>
-      <p class="section-lead">直近30日のコメント: <strong><%= recentCommentsCount %></strong>件 &nbsp;|&nbsp; 全 <strong><%= images.length %></strong> 件表示（最大200件）</p>
+      <p class="section-lead">管理者のみ表示 &nbsp;|&nbsp; <%= folder ? 'フォルダ「' + folder + '」' : '全体' %> <strong><%= total %></strong> 件 &nbsp;|&nbsp; 直近30日のコメント <strong><%= recentCommentsCount %></strong> 件</p>
     </div>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
       <button id="syncR2Btn" class="btn-primary">R2同期</button>
@@ -10,50 +10,43 @@
     </div>
   </div>
 
+  <form method="get" action="/gallery/admin" class="gallery-admin-filter">
+    <label for="folderSel">フォルダ</label>
+    <select id="folderSel" name="folder" onchange="this.form.submit()">
+      <option value="">すべて</option>
+      <% folders.forEach(function(f){ %>
+        <option value="<%= f.name %>" <%= f.name === folder ? 'selected' : '' %>><%= f.name %>（<%= f.count %>）</option>
+      <% }); %>
+    </select>
+  </form>
+
   <% if (images && images.length > 0) { %>
-    <div class="bulk-actions" style="margin-bottom:1rem;">
-      <button id="selectAllBtn" class="btn-secondary">全選択</button>
-      <button id="deselectAllBtn" class="btn-secondary">全解除</button>
-      <button id="deleteSelectedBtn" class="btn-delete" style="display:none;">選択した画像を削除</button>
+    <div class="gallery-admin-bar">
+      <button id="selectAllBtn" class="btn-secondary" type="button">このページを全選択</button>
+      <button id="deselectAllBtn" class="btn-secondary" type="button">全解除</button>
+      <span id="selectedCount" class="gallery-selected-count"></span>
+      <button id="deleteSelectedBtn" class="btn-delete" type="button" style="display:none;">削除</button>
     </div>
 
-    <table class="articles-table">
-      <thead>
-        <tr>
-          <th><input type="checkbox" id="selectAllCheck"></th>
-          <th>画像</th>
-          <th>タイトル / キー</th>
-          <th>シリーズ</th>
-          <th>タグ</th>
-          <th>公開日</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% images.forEach(function(image) { %>
-          <% const folder = (image.r2Key && image.r2Key.includes('/')) ? image.r2Key.split('/')[0] : 'その他'; %>
-          <tr>
-            <td><input type="checkbox" class="gallery-checkbox" value="<%= image._id %>"></td>
-            <td>
-              <a href="/gallery/<%= image._id %>" target="_blank" rel="noopener noreferrer">
-                <img src="<%= image.r2Url %>" alt="<%= image.title %>"
-                  style="width:64px; height:64px; object-fit:cover; border-radius:6px; border:1px solid var(--border-color);">
-              </a>
-            </td>
-            <td>
-              <a href="/gallery/<%= image._id %>" target="_blank" rel="noopener noreferrer"><%= image.title %></a>
-              <div style="font-size:0.78rem; color:var(--text-muted); word-break:break-all; margin-top:0.2rem;"><%= image.r2Key %></div>
-            </td>
-            <td><%= folder %></td>
-            <td><%= image.tags && image.tags.length ? image.tags.join(', ') : 'なし' %></td>
-            <td><%= image.uploadDate ? new Date(image.uploadDate).toLocaleDateString('ja-JP') : '' %></td>
-            <td class="actions">
-              <a href="/gallery/<%= image._id %>" class="btn-edit" target="_blank" rel="noopener noreferrer">表示</a>
-            </td>
-          </tr>
-        <% }); %>
-      </tbody>
-    </table>
+    <div class="gallery-admin-grid">
+      <% images.forEach(function(image) { %>
+        <label class="gallery-tile" title="<%= image.title %>">
+          <input type="checkbox" class="gallery-checkbox" value="<%= image._id %>">
+          <img src="<%= image.r2Url %>" alt="<%= image.title %>" loading="lazy" decoding="async">
+          <span class="gallery-tile-check" aria-hidden="true">✓</span>
+          <span class="gallery-tile-name"><%= image.title %></span>
+        </label>
+      <% }); %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="gallery-admin-pager" aria-label="ページ送り">
+        <% const q = folder ? '&folder=' + encodeURIComponent(folder) : ''; %>
+        <% if (page > 1) { %><a href="/gallery/admin?page=<%= page - 1 %><%= q %>">前へ</a><% } %>
+        <span><%= page %> / <%= totalPages %></span>
+        <% if (page < totalPages) { %><a href="/gallery/admin?page=<%= page + 1 %><%= q %>">次へ</a><% } %>
+      </nav>
+    <% } %>
   <% } else { %>
     <div class="no-articles">
       <p>ギャラリー画像がありません。R2同期を実行してください。</p>
@@ -64,7 +57,6 @@
 <script>
 (function () {
   // 全選択チェックボックス
-  const selectAllCheck = document.getElementById('selectAllCheck');
   const selectAllBtn = document.getElementById('selectAllBtn');
   const deselectAllBtn = document.getElementById('deselectAllBtn');
   const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
@@ -74,20 +66,21 @@
   }
 
   function updateDeleteBtn() {
-    deleteSelectedBtn.style.display = getChecked().length > 0 ? '' : 'none';
-  }
-
-  if (selectAllCheck) {
-    selectAllCheck.addEventListener('change', function () {
-      document.querySelectorAll('.gallery-checkbox').forEach(c => { c.checked = selectAllCheck.checked; });
-      updateDeleteBtn();
+    const n = getChecked().length;
+    if (deleteSelectedBtn) {
+      deleteSelectedBtn.style.display = n > 0 ? '' : 'none';
+      deleteSelectedBtn.textContent = n + '件を削除';
+    }
+    const counter = document.getElementById('selectedCount');
+    if (counter) counter.textContent = n > 0 ? n + '件選択中' : '';
+    document.querySelectorAll('.gallery-tile').forEach(t => {
+      t.classList.toggle('is-selected', t.querySelector('.gallery-checkbox').checked);
     });
   }
 
   if (selectAllBtn) {
     selectAllBtn.addEventListener('click', function () {
       document.querySelectorAll('.gallery-checkbox').forEach(c => { c.checked = true; });
-      if (selectAllCheck) selectAllCheck.checked = true;
       updateDeleteBtn();
     });
   }
@@ -95,7 +88,6 @@
   if (deselectAllBtn) {
     deselectAllBtn.addEventListener('click', function () {
       document.querySelectorAll('.gallery-checkbox').forEach(c => { c.checked = false; });
-      if (selectAllCheck) selectAllCheck.checked = false;
       updateDeleteBtn();
     });
   }
@@ -109,7 +101,7 @@
     deleteSelectedBtn.addEventListener('click', async function () {
       const ids = getChecked().map(c => c.value);
       if (ids.length === 0) { alert('削除する画像を選択してください。'); return; }
-      if (!confirm(ids.length + '件の画像を削除しますか？この操作は取り消せません。')) return;
+      if (!confirm(ids.length + '件の画像を削除しますか？\nR2上の原画像・コメントも消え、取り消せません。')) return;
       try {
         const res = await fetch('/gallery/admin/bulk-delete', {
           method: 'POST',
