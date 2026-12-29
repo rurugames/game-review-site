@@ -568,3 +568,10 @@ body .content-body article[style*="99,102,241"] {
 .gv-koma-icon { font-size: 1.3rem; }
 .gv-koma-text strong { color: var(--text); }
 .gv-koma-link { color: var(--accent-text); padding: .25rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .8rem; }
+
+/* GIF は10件固定で大きめに表示（全体が見えるよう contain） */
+.gv-grid.is-large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .9rem; }
+.gv-grid.is-large .gv-tile { aspect-ratio: 4 / 3; }
+.gv-grid.is-large .gv-tile img { object-fit: contain; background: #0b0c0f; }
+.gv-grid.is-large .gv-tile-name { font-size: .78rem; padding: .35rem .6rem; }
+.gv-fixed-note { align-self: center; color: var(--muted); font-size: .8rem; }

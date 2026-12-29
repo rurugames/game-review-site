@@ -311,7 +311,8 @@ router.get('/', async (req, res) => {
     const folder = String(req.query.folder || '').trim();
     const q = String(req.query.q || '').trim().slice(0, 60);
     const reqPer = parseInt(req.query.per, 10);
-    const perPage = GALLERY_PAGE_SIZES.includes(reqPer) ? reqPer : 100;
+    // GIF は重いので10件固定（件数の切り替えも無効）
+    const perPage = galleryType === 'gif' ? 10 : (GALLERY_PAGE_SIZES.includes(reqPer) ? reqPer : 100);
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
     const and = [{ status: 'published' }, typeCond(galleryType)];
@@ -369,14 +370,14 @@ router.get('/series/:folder', async (req, res) => {
   try {
     const folder = req.params.folder;
     const page = parseInt(req.query.page) || 1;
-    const limit = 60;
+    const galleryType = galleryTypeOf(req);
+    const limit = galleryType === 'gif' ? 10 : 60;
     const skip = (page - 1) * limit;
 
     const regexStr = folder === 'その他'
       ? '^[^/]+\\.[^/]+$'  // スラッシュなし（ルート直下）
       : `^${escapeRegex(folder)}/`;
 
-    const galleryType = galleryTypeOf(req);
     const query = { status: 'published', $and: [{ r2Key: { $regex: regexStr } }, typeCond(galleryType)] };
 
     const [images, total] = await Promise.all([
@@ -436,10 +437,10 @@ router.get('/tag/:tag', async (req, res) => {
   try {
     const tag = req.params.tag;
     const page = parseInt(req.query.page) || 1;
-    const limit = 60;
+    const galleryType = galleryTypeOf(req);
+    const limit = galleryType === 'gif' ? 10 : 60;
     const skip = (page - 1) * limit;
 
-    const galleryType = galleryTypeOf(req);
     const query = { status: 'published', tags: tag, ...typeCond(galleryType) };
 
     const [images, total] = await Promise.all([
