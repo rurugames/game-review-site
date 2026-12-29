@@ -179,7 +179,10 @@
   </div>
   <% } %>
 
+  <%# 自動追加分の説明は出演者・メーカー・タグと同じ内容のため、重複して出さない %>
+  <% if (!video.contentId) { %>
   <div class="fv-description"><%= video.description %></div>
+  <% } %>
 
   <% if (typeof adTag !== 'undefined' && adTag) { %>
   <div style="text-align:center; margin: 1.5rem 0;"><%- adTag %></div>

@@ -37,6 +37,13 @@ function parseArgs(argv) {
 
 const names = (list) => (Array.isArray(list) ? list.map((x) => String(x && x.name || '').trim()).filter(Boolean) : []);
 
+/** VR作品か（タイトルの【VR】、またはジャンルに VR を含む：8KVR・VR専用・ハイクオリティVR など） */
+function isVr(item) {
+  const title = String(item && item.title || '');
+  if (/【\s*(?:\d*K?\s*)?VR\s*】/i.test(title)) return true;
+  return names(item && item.iteminfo && item.iteminfo.genre).some((g) => /VR/i.test(g));
+}
+
 /** API の1作品 → FreeVideo に入れる値（必須項目が足りなければ null） */
 function buildDoc(item) {
   const contentId = String(item && item.content_id || '').trim();
@@ -126,6 +133,7 @@ async function main() {
 
       for (const item of items) {
         if (added.length >= limit) break;
+        if (isVr(item)) continue; // VR作品は自動追加しない
         const doc = buildDoc(item);
         if (!doc) continue;
         // 重複チェック：content_id、または同じタイトル（手動登録分には content_id が無いため）
@@ -151,4 +159,4 @@ if (require.main === module) {
   main().catch((err) => { console.error('自動追加に失敗しました:', err.message); process.exit(1); });
 }
 
-module.exports = { buildDoc };
+module.exports = { buildDoc, isVr };
