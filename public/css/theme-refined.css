@@ -560,3 +560,11 @@ body .content-body article[style*="99,102,241"] {
 .gv-lb-nav:hover, .gv-lb-close:hover { opacity: 1; }
 .gv-lb-close { position: absolute; top: 8px; right: 8px; font-size: 1.4rem; }
 @media (max-width: 600px) { .gv-lightbox { grid-template-columns: 40px 1fr 40px; } .gv-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } }
+.gv-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 110px)); gap: .5rem; }
+@media (max-width: 600px) { .gv-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } }
+
+/* ギャラリー一覧の合間に入れる Koma アプリの案内 */
+.gv-koma { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; justify-content: center; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: .88rem; color: var(--muted); text-align: left; }
+.gv-koma-icon { font-size: 1.3rem; }
+.gv-koma-text strong { color: var(--text); }
+.gv-koma-link { color: var(--accent-text); padding: .25rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .8rem; }

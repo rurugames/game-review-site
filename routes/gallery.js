@@ -303,65 +303,63 @@ router.post('/admin/bulk-delete', ensureAdmin, async (req, res) => {
   }
 });
 
-// ギャラリートップ（フォルダ一覧）
+// ギャラリートップ（最新順のサムネイル一覧＋絞り込み＋ページ送り）
+const GALLERY_PAGE_SIZES = [50, 100, 200, 300];
 router.get('/', async (req, res) => {
   try {
     const galleryType = galleryTypeOf(req);
-    const folders = await GalleryImage.aggregate([
-      { $match: { status: 'published', ...typeCond(galleryType) } },
-      {
-        $project: {
-          folder: {
-            $let: {
-              vars: { parts: { $split: ['$r2Key', '/'] } },
-              in: {
-                $cond: [
-                  { $gt: [{ $size: '$$parts' }, 1] },
-                  { $arrayElemAt: ['$$parts', 0] },
-                  'その他'
-                ]
-              }
-            }
-          },
-          r2Url: 1,
-          uploadDate: 1
-        }
-      },
-      {
-        $group: {
-          _id: '$folder',
-          count: { $sum: 1 },
-          cover: { $first: '$r2Url' },
-          latestDate: { $max: '$uploadDate' }
-        }
-      },
-      { $sort: { _id: 1 } }
-    ]);
+    const folder = String(req.query.folder || '').trim();
+    const q = String(req.query.q || '').trim().slice(0, 60);
+    const reqPer = parseInt(req.query.per, 10);
+    const perPage = GALLERY_PAGE_SIZES.includes(reqPer) ? reqPer : 100;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
 
-    // 最新画像5件の取得
-    const latestImages = await GalleryImage.find({ status: 'published', ...typeCond(galleryType) })
-      .sort({ uploadDate: -1 })
-      .limit(5)
-      .lean();
+    const and = [{ status: 'published' }, typeCond(galleryType)];
+    if (folder) {
+      and.push({ r2Key: { $regex: folder === 'その他' ? '^[^/]+\\.[^/]+$' : `^${escapeRegex(folder)}/` } });
+    }
+    if (q) {
+      const re = new RegExp(escapeRegex(q), 'i');
+      and.push({ $or: [{ title: re }, { tags: re }] });
+    }
+    const filter = { $and: and };
+
+    const [total, images, folderRows] = await Promise.all([
+      GalleryImage.countDocuments(filter),
+      GalleryImage.find(filter)
+        .sort({ uploadDate: -1, _id: -1 })
+        .skip((page - 1) * perPage)
+        .limit(perPage)
+        .select('title r2Url r2Key tags likes uploadDate')
+        .lean(),
+      GalleryImage.aggregate([
+        { $match: { status: 'published', ...typeCond(galleryType) } },
+        { $project: { folder: { $let: { vars: { parts: { $split: ['$r2Key', '/'] } }, in: { $cond: [{ $gt: [{ $size: '$$parts' }, 1] }, { $arrayElemAt: ['$$parts', 0] }, 'その他'] } } } } },
+        { $group: { _id: '$folder', count: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
+    ]);
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
 
     const randomVideo = await fetchOneRandomVideo();
-
     // 広告タグの取得（トップなので 'default' を優先）
     const defaultAd = await AdTag.findOne({ keyword: 'default', isActive: true }).lean();
 
     res.render('gallery', {
       title: '同人CG・画像ギャラリーまとめ',
-      metaRating: ratingOf(latestImages),
+      metaRating: ratingOf(images),
       metaDescription: '人気の同人ゲームや人気キャラクターの高画質CG、イラスト画像をタイトル別・タグ別にまとめたギャラリー一覧です。',
       galleryType,
-      folders,
-      latestImages,
+      images,
+      folders: folderRows,
+      folder, q, perPage, page, totalPages, total,
+      pageSizes: GALLERY_PAGE_SIZES,
       user: req.user,
       randomVideo,
       adTag: defaultAd ? defaultAd.adHtml : null
     });
   } catch (err) {
-    console.error('Gallery Folder List Error:', err);
+    console.error('Gallery Top Error:', err);
     res.status(500).send('ギャラリーの読み込み中にエラーが発生しました。');
   }
 });

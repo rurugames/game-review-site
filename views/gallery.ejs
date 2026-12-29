@@ -1,78 +1,17 @@
 <style>
-  .gallery-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-  .gallery-header {
-    text-align: center;
-    margin-bottom: 30px;
-  }
-
-  /* フォルダ（シリーズ）カードグリッド */
-  .series-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
-  }
-  .series-card {
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-    text-decoration: none;
-    color: inherit;
-    display: block;
-  }
-  .series-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-  }
-  .series-cover {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    display: block;
-    background: #f0f0f0;
-  }
-  .series-cover-placeholder {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    background: linear-gradient(135deg, #e8e8e8, #d0d0d0);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36px;
-    color: #aaa;
-  }
-  .series-info {
-    padding: 12px 14px;
-    background: #fff;
-    color: #222;
-  }
-  .series-name {
-    font-size: 15px;
-    font-weight: bold;
-    color: #222;
-    margin: 0 0 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .series-count {
-    font-size: 12px;
-    color: #888;
-  }
-
-  /* レスポンシブ */
-  @media (max-width: 600px) {
-    .series-grid {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    }
-  }
-
-  /* おすすめ動画ウィジェット */
+  .gallery-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  .gallery-header { text-align: center; margin-bottom: 18px; }
+  .gallery-header h1 { margin: 0 0 4px; }
+  .gallery-header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .gv-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; padding: .75rem; margin: 0 0 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .gv-filter label { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; color: var(--muted); }
+  .gv-filter select, .gv-filter input[type="search"] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: .45rem .6rem; font-size: .9rem; min-width: 9rem; }
+  .gv-filter .gv-keyword { flex: 1 1 12rem; }
+  .gv-filter .gv-keyword input { width: 100%; }
+  .gv-filter .gv-actions { display: flex; gap: .5rem; }
+  .gv-summary { margin: 0 0 .75rem; color: var(--muted); font-size: .88rem; }
+  .gv-pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 1.5rem 0; color: var(--muted); }
+  .gv-pager a { color: var(--accent-text); padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; }
   .rec-video-widget {
     display: flex;
     gap: 14px;
@@ -192,52 +131,55 @@
     <script src="https://widget-view.dmm.co.jp/js/placement.js" class="dmm-widget-scripts" data-id="33b6d949dc99c51e00410698ed361ac3"></script>
   </div>
   <% } %>
+
   <div class="gallery-header">
     <h1>ギャラリー</h1>
-    <p>アニメ・ゲームキャラクターイラスト</p>
+    <p>アニメ・ゲームキャラクターイラスト（新しい順）</p>
   </div>
+
   <%- include('partials/gallery-tabs', { galleryType: galleryType, tabBase: '/gallery' }) %>
 
-  <!-- 最新画像セクション -->
-  <% if (typeof latestImages !== 'undefined' && latestImages && latestImages.length > 0) { %>
-    <div class="latest-images-section">
-      <div class="latest-images-title">
-        <span style="color: #ff4e6a;">✨</span> 最新の追加画像
-      </div>
-      <%- include('partials/gallery-thumbs', { images: latestImages, altPrefix: '最新の追加画像', adTag: null }) %>
+  <form method="get" action="/gallery" class="gv-filter" id="gvFilter">
+    <% if (galleryType === 'gif') { %><input type="hidden" name="type" value="gif"><% } %>
+    <label>タイトル
+      <select name="folder" onchange="this.form.submit()">
+        <option value="">すべて</option>
+        <% folders.forEach(function(f){ %>
+          <option value="<%= f._id %>" <%= f._id === folder ? 'selected' : '' %>><%= f._id %>（<%= f.count %>）</option>
+        <% }); %>
+      </select>
+    </label>
+    <label class="gv-keyword">キーワード（タイトル・タグ）
+      <input type="search" name="q" value="<%= q %>" placeholder="例：Nino、Takina">
+    </label>
+    <label>表示件数
+      <select name="per" onchange="this.form.submit()">
+        <% pageSizes.forEach(function(n){ %>
+          <option value="<%= n %>" <%= n === perPage ? 'selected' : '' %>><%= n %>件</option>
+        <% }); %>
+      </select>
+    </label>
+    <div class="gv-actions">
+      <button type="submit" class="btn-primary">絞り込む</button>
+      <a href="<%= galleryType === 'gif' ? '/gallery?type=gif' : '/gallery' %>" class="btn-secondary" style="padding:.45rem .9rem;">クリア</a>
     </div>
+  </form>
+
+  <p class="gv-summary">
+    <%= total %> 件<%= (folder || q) ? '（絞り込み中）' : '' %>
+    <% if (total > 0) { %> ／ <%= (page - 1) * perPage + 1 %>〜<%= Math.min(page * perPage, total) %> 件目<% } %>
+  </p>
+
+  <%- include('partials/gallery-thumbs', { images: images, altPrefix: folder || 'ギャラリー', adTag: adTag, emptyText: '条件に合う' + (galleryType === 'gif' ? 'GIF' : '画像') + 'がありません。' }) %>
+
+  <% if (totalPages > 1) { %>
+    <% const qs = function(p){ const a = ['page=' + p]; if (galleryType === 'gif') a.push('type=gif'); if (folder) a.push('folder=' + encodeURIComponent(folder)); if (q) a.push('q=' + encodeURIComponent(q)); if (perPage !== 100) a.push('per=' + perPage); return '/gallery?' + a.join('&'); }; %>
+    <nav class="gv-pager" aria-label="ページ送り">
+      <% if (page > 1) { %><a href="<%= qs(page - 1) %>">前へ</a><% } %>
+      <span><%= page %> / <%= totalPages %></span>
+      <% if (page < totalPages) { %><a href="<%= qs(page + 1) %>">次へ</a><% } %>
+    </nav>
   <% } %>
-
-  <div class="latest-images-title" style="margin-bottom: 20px; margin-top: 20px;">
-    <span style="color: #ff4e6a;">📁</span> タイトル別
-  </div>
-
-  <div class="series-grid">
-    <% if (folders && folders.length > 0) { %>
-      <% folders.forEach(function(f, index) { %>
-        <% if (index === 4 && typeof adTag !== 'undefined' && adTag) { %>
-          <div class="gallery-ad-banner">
-            <%- adTag %>
-          </div>
-        <% } %>
-        <a href="/gallery/series/<%= encodeURIComponent(f._id) %><%= galleryType === 'gif' ? '?type=gif' : '' %>" class="series-card">
-          <% if (f.cover) { %>
-            <img src="<%= f.cover %>" alt="<%= f._id %>" class="series-cover" loading="lazy">
-          <% } else { %>
-            <div class="series-cover-placeholder">🖼</div>
-          <% } %>
-          <div class="series-info">
-            <p class="series-name" title="<%= f._id %>"><%= f._id %></p>
-            <p class="series-count"><%= f.count %> 枚</p>
-          </div>
-        </a>
-      <% }); %>
-    <% } else { %>
-      <div style="grid-column: 1 / -1; text-align: center; padding: 60px;">
-        <p>現在表示できる<%= galleryType === 'gif' ? 'GIF' : '画像' %>がありません。</p>
-      </div>
-    <% } %>
-  </div>
 
   <!-- おすすめ動画（下部） -->
   <% if (typeof randomVideo !== 'undefined' && randomVideo) { %>
@@ -257,7 +199,3 @@
     </a>
   <% } %>
 </div>
-
-
-
-

@@ -1,12 +1,10 @@
 <%# 公開ギャラリーのサムネイル一覧（管理画面と同じ形）。クリックで原寸表示。
     locals: images（必須）, altPrefix（任意）, adTag（任意）, emptyText（任意） %>
+<% const gvEvery = (typeof adEvery !== 'undefined' && adEvery > 0) ? adEvery : 30; %>
 <% const gvAlt = (typeof altPrefix !== 'undefined' && altPrefix) ? altPrefix : 'ギャラリー'; %>
 <% if (images && images.length > 0) { %>
   <div class="gv-grid" id="gvGrid">
     <% images.forEach(function(img, index) { %>
-      <% if (index === 4 && typeof adTag !== 'undefined' && adTag) { %>
-        <div class="gv-ad gallery-ad-banner"><%- adTag %></div>
-      <% } %>
       <a class="gv-tile" href="/gallery/<%= img._id %>"
          data-full="<%= img.r2Url %>"
          data-title="<%= img.title || '名称未設定' %>"
@@ -15,6 +13,20 @@
         <img src="<%= img.r2Url %>" alt="<%= gvAlt %> - <%= img.title %>" loading="lazy" decoding="async">
         <span class="gv-tile-name"><%= img.title || '名称未設定' %></span>
       </a>
+      <%# 一定枚数ごとに、Koma アプリの案内と広告を交互に差し込む（奇数番目=Koma、偶数番目=広告） %>
+      <% if ((index + 1) % gvEvery === 0 && index + 1 < images.length) { %>
+        <% const gvSlot = (index + 1) / gvEvery; %>
+        <% if (gvSlot % 2 === 1) { %>
+          <aside class="gv-ad gv-koma">
+            <span class="gv-koma-icon" aria-hidden="true">📱</span>
+            <span class="gv-koma-text">作者の無料Androidアプリ「<strong>Koma（マンガビューワ）</strong>」を公開中</span>
+            <a class="gv-koma-link" href="/koma">くわしく見る</a>
+            <a class="gv-koma-link" href="https://play.google.com/store/apps/details?id=com.personal.manga_viewer&pcampaignid=web_share" target="_blank" rel="noopener noreferrer">Google Play</a>
+          </aside>
+        <% } else if (typeof adTag !== 'undefined' && adTag) { %>
+          <div class="gv-ad gallery-ad-banner"><%- adTag %></div>
+        <% } %>
+      <% } %>
     <% }); %>
   </div>
 
