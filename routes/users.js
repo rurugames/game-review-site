@@ -90,6 +90,15 @@ router.get('/:id', ensureAuth, async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
+    // いいねした画像・GIF（公開中のもの）
+    const likedAll = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1' ? [] : await GalleryImage.find({ likes: uid, status: 'published' })
+      .sort({ uploadDate: -1, _id: -1 })
+      .select('title r2Url r2Key likes views')
+      .lean();
+    const isGifKey = (k) => /\.gif$/i.test(String(k || ''));
+    const likedGifs = likedAll.filter((i) => isGifKey(i.r2Key));
+    const likedImages = likedAll.filter((i) => !isGifKey(i.r2Key));
+
     // 既読化: 自分のページ閲覧時のみ、未読返信を既読化（表示は「既読化前」の状態で出す）
     if (String(req.user.id) === String(userId) && parentIds.length) {
       setImmediate(async () => {
@@ -109,6 +118,8 @@ router.get('/:id', ensureAuth, async (req, res) => {
       unreadRepliesCount,
       myReviews,
       bookmarkedImages,
+      likedImages,
+      likedGifs,
     });
   } catch (err) {
     console.error(err);

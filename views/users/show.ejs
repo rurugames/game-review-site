@@ -1,27 +1,39 @@
-<div class="page">
-  <div class="page-header">
-    <h1 class="section-title" style="margin:0;">マイページ</h1>
-    <p class="section-lead" style="margin-top:0.5rem;">自分のコメント一覧と、返信の通知を確認できます。</p>
-  </div>
-
-  <div class="panel" style="margin-top:1rem;">
-    <div class="panel-body" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-      <div style="display:flex; align-items:center; gap:0.75rem;">
-        <img src="<%= profileUser.image %>" alt="<%= profileUser.displayName %>" class="user-avatar">
-        <div>
-          <div style="font-weight:700;"><%= (adminDisplayNames && adminDisplayNames[profileUser.email]) ? adminDisplayNames[profileUser.email] : profileUser.displayName %></div>
-          <div style="color:var(--text-secondary); font-size:0.95rem;"><%= profileUser.email %></div>
-        </div>
-      </div>
-
-      <div style="display:flex; align-items:center; gap:0.75rem;">
-        <div style="color:var(--text-secondary);">未読返信</div>
-        <div style="font-weight:800; font-size:1.25rem;"><%= typeof unreadRepliesCount !== 'undefined' ? unreadRepliesCount : 0 %></div>
+<%# マイページ：いいねした画像・GIFを中心に。古いコメント・短評・ブックマークは、データがあるときだけ表示 %>
+<% const _dn = (adminDisplayNames && adminDisplayNames[profileUser.email]) ? adminDisplayNames[profileUser.email] : profileUser.displayName; %>
+<div class="pg">
+  <header class="pg-head pg-head-row">
+    <div class="pg-brand">
+      <img src="<%= profileUser.image %>" alt="<%= _dn %>" class="user-avatar">
+      <div>
+        <h1>マイページ</h1>
+        <p><%= _dn %>（<%= profileUser.email %>）</p>
       </div>
     </div>
-  </div>
+    <a class="btn-secondary" href="/auth/logout">ログアウト</a>
+  </header>
 
-  <section class="page-section" aria-label="自分のコメント一覧" style="margin-top:1.25rem;">
+  <% if (!disablePublicGallery) { %>
+    <% [['いいねした画像', likedImages, 'like-image', 'image'], ['いいねしたGIF', likedGifs, 'like-gif', 'gif']].forEach(function(g) { %>
+      <section aria-labelledby="mp-<%= g[2] %>">
+        <h2 class="pg-sub" id="mp-<%= g[2] %>"><%= g[0] %><small><%= g[1].length %> 件</small></h2>
+        <% if (g[1].length > 0) { %>
+          <%- include('../partials/gallery-thumbs', { images: g[1], uid: g[2], galleryType: g[3], altPrefix: g[0], adTag: null }) %>
+        <% } else { %>
+          <p class="section-lead">まだありません。<a href="/gallery<%= g[3] === 'gif' ? '?type=gif' : '' %>">ギャラリー</a>で、気に入った作品の ♡ を押してみましょう。</p>
+        <% } %>
+      </section>
+    <% }) %>
+
+    <% if (typeof bookmarkedImages !== 'undefined' && bookmarkedImages && bookmarkedImages.length > 0) { %>
+      <section aria-labelledby="mp-bookmark">
+        <h2 class="pg-sub" id="mp-bookmark">ブックマークした画像<small><%= bookmarkedImages.length %> 件</small></h2>
+        <%- include('../partials/gallery-thumbs', { images: bookmarkedImages, uid: 'bookmark', altPrefix: 'ブックマーク', adTag: null }) %>
+      </section>
+    <% } %>
+  <% } %>
+
+  <% if (typeof commentThreads !== 'undefined' && commentThreads && commentThreads.length > 0) { %>
+  <section class="page-section" aria-label="自分のコメント一覧" >
     <div class="page-header">
       <h2 class="section-title" style="margin:0;">自分のコメント一覧</h2>
       <p class="section-lead">記事へのコメント（親コメント）と、その返信を表示します。</p>
@@ -111,7 +123,10 @@
     <% } %>
   </section>
 
-  <section class="page-section" aria-label="評価した作品一覧" style="margin-top:1.25rem;">
+  <% } %>
+
+  <% if (typeof myReviews !== 'undefined' && myReviews && myReviews.length > 0) { %>
+  <section class="page-section" aria-label="評価した作品一覧" >
     <div class="page-header">
       <h2 class="section-title" style="margin:0;">評価した作品一覧</h2>
       <p class="section-lead">あなたが投稿した短評レビュー（★1〜5 / 200文字以内）です。</p>
@@ -169,38 +184,5 @@
     <% } %>
   </section>
 
-  <!-- ▼ブックマークしたギャラリー画像セクション▼ -->
-  <% if (!disablePublicGallery) { %>
-  <section class="section" id="bookmarked-images">
-    <div class="page-header">
-      <h2 class="section-title" style="margin:0;">ブックマークしたギャラリー画像</h2>
-      <p class="section-lead">あなたがブックマーク（🔖）した画像の一覧です。</p>
-    </div>
-
-    <% if (typeof bookmarkedImages !== 'undefined' && bookmarkedImages && bookmarkedImages.length > 0) { %>
-      <div class="panel">
-        <div class="panel-body">
-          <div style="display:flex; flex-wrap:wrap; gap:16px;">
-            <% bookmarkedImages.forEach(function(img) { %>
-              <div style="width:150px; text-align:center;">
-                <a href="/gallery" style="display:block; text-decoration:none;">
-                  <img src="<%= img.r2Url %>" alt="<%= img.title %>" style="width:100%; height:150px; object-fit:cover; border-radius:8px; border:1px solid #ddd;">
-                  <div style="font-size:13px; margin-top:6px; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                    <%= img.tags && img.tags.length > 0 ? img.tags.join(', ') : 'タグなし' %>
-                  </div>
-                </a>
-              </div>
-            <% }) %>
-          </div>
-        </div>
-      </div>
-    <% } else { %>
-      <div class="panel">
-        <div class="panel-body">
-          まだブックマークした画像がありません。ギャラリーでお気に入りの画像を見つけてみましょう。
-        </div>
-      </div>
-    <% } %>
-  </section>
   <% } %>
 </div>

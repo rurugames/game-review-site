@@ -108,3 +108,5 @@ ins.dmm-widget-placement { display: block; max-width: 100%; overflow-x: auto; }
 .pg-crumb a { color: var(--muted); text-decoration: none; }
 .pg-crumb a:hover { color: var(--text); }
 .vy-grid.is-one { grid-template-columns: minmax(0, 360px); }
+.pg-brand img.user-avatar { width: 56px; height: 56px; max-width: none; border-radius: 50%; object-fit: cover; }
+.content-area .section-lead a { color: var(--accent-text); }
