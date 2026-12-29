@@ -1,224 +1,31 @@
-<style>
-  .gs-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-  .gs-breadcrumb {
-    font-size: 13px;
-    color: #888;
-    margin-bottom: 20px;
-  }
-  .gs-breadcrumb a {
-    color: #555;
-    text-decoration: none;
-  }
-  .gs-breadcrumb a:hover { text-decoration: underline; }
-  .gs-header {
-    margin-bottom: 24px;
-  }
-  .gs-header h1 {
-    font-size: 24px;
-    margin: 0 0 4px;
-  }
-  .gs-header p {
-    color: #888;
-    font-size: 13px;
-    margin: 0;
-  }
+<div class="pg">
+  <nav class="pg-crumb" aria-label="パンくず"><a href="/gallery">ギャラリー</a><span aria-hidden="true">/</span><span><%= folder %></span></nav>
 
-  /* 画像グリッド */
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
-    align-items: start;
-  }
-  .gallery-item {
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .gallery-item:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 12px rgba(0,0,0,0.15);
-  }
-  .gallery-image-wrapper {
-    display: block;
-    width: 100%;
-  }
-  .gallery-image {
-    width: 100%;
-    display: block;
-    object-fit: cover;
-    aspect-ratio: 1 / 1;
-  }
-  .gallery-info {
-    padding: 10px;
-    background: #fff;
-  }
-  .gallery-title {
-    font-size: 13px;
-    font-weight: bold;
-    margin: 0 0 4px;
-    color: #222;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .gallery-tags {
-    font-size: 11px;
-    color: #999;
-    margin-bottom: 4px;
-  }
-  .gallery-tag {
-    display: inline-block;
-    background: #f0f0f0;
-    border-radius: 3px;
-    padding: 1px 5px;
-    margin-right: 3px;
-  }
-  .gallery-footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: #aaa;
-    padding: 0 10px 8px;
-  }
-  .like-count-badge {
-    color: #e05c8a;
-    font-weight: bold;
-  }
-
-  /* ページネーション */
-  .pagination {
-    margin-top: 30px;
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-  }
-  .pagination a, .pagination span {
-    padding: 8px 14px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    text-decoration: none;
-    color: #333;
-  }
-  .pagination span.current {
-    background: #333;
-    color: #fff;
-    border-color: #333;
-  }
-
-  @media (max-width: 600px) {
-    .gallery-grid {
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    }
-  }
-
-  /* おすすめ動画ウィジェット */
-  .rec-video-widget {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    background: #1a1a2e;
-    border-radius: 10px;
-    padding: 14px;
-    margin: 40px auto 20px;
-    max-width: 800px;
-    text-decoration: none;
-    color: inherit;
-    transition: background 0.2s;
-  }
-  .rec-video-widget:hover { background: #22223b; }
-  .rec-video-thumb {
-    width: 140px;
-    flex-shrink: 0;
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .rec-video-thumb img {
-    width: 100%;
-    display: block;
-    object-fit: cover;
-    aspect-ratio: 16/9;
-  }
-  .rec-video-body { flex: 1; min-width: 0; }
-  .rec-video-label {
-    font-size: 11px;
-    color: #ff4e6a;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-  .rec-video-title {
-    font-size: 14px;
-    font-weight: bold;
-    color: #fff;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .rec-video-date {
-    font-size: 11px;
-    color: #999;
-    margin-top: 6px;
-  }
-  @media (max-width: 480px) {
-    .rec-video-thumb { width: 100px; }
-  }
-</style>
-
-<div class="gs-container">
-  <div class="gs-breadcrumb">
-    <a href="/gallery">ギャラリー</a> &rsaquo; <%= folder %>
-  </div>
-
-  <div class="gs-header">
+  <header class="pg-head">
     <h1><%= folder %></h1>
-    <p><%= images.length > 0 ? `${images.length} 件表示中` : '' %></p>
-  </div>
+    <% if (images.length > 0) { %><p><%= images.length %> 件表示中</p><% } %>
+  </header>
 
   <%- include('partials/gallery-tabs', { galleryType: galleryType, tabBase: '/gallery/series/' + encodeURIComponent(folder) }) %>
 
   <%- include('partials/gallery-thumbs', { images: images, altPrefix: folder, adTag: (typeof adTag !== 'undefined' ? adTag : null), emptyText: 'このシリーズの画像がありません。' }) %>
 
   <% if (totalPages > 1) { %>
-    <div class="pagination">
-      <% if (currentPage > 1) { %>
-        <a href="?page=<%= currentPage - 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">前のページ</a>
-      <% } %>
-      <span class="current"><%= currentPage %> / <%= totalPages %></span>
-      <% if (currentPage < totalPages) { %>
-        <a href="?page=<%= currentPage + 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">次のページ</a>
-      <% } %>
+    <nav class="pg-pager" aria-label="ページ送り">
+      <% if (currentPage > 1) { %><a href="?page=<%= currentPage - 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">前へ</a><% } %>
+      <span><%= currentPage %> / <%= totalPages %></span>
+      <% if (currentPage < totalPages) { %><a href="?page=<%= currentPage + 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">次へ</a><% } %>
+    </nav>
+  <% } %>
+
+  <% if (typeof randomVideo !== 'undefined' && randomVideo) { %>
+    <h2 class="pg-sub">おすすめ動画<small>YouTube ruruGamesJP</small></h2>
+    <div class="vy-grid is-one">
+      <a class="vy-card" href="<%= randomVideo.url %>" target="_blank" rel="noopener">
+        <span class="vy-thumb"><img src="<%= randomVideo.thumbnailUrl || '/images/siteicon.svg' %>" alt="" loading="lazy" decoding="async"></span>
+        <span class="vy-title"><%= randomVideo.title %></span>
+        <span class="vy-date"><%= randomVideo.publishedAtJp || '' %></span>
+      </a>
     </div>
   <% } %>
-
-  <!-- おすすめ動画（下部） -->
-  <% if (typeof randomVideo !== 'undefined' && randomVideo) { %>
-    <a href="<%= randomVideo.url %>" target="_blank" rel="noopener" class="rec-video-widget" style="color: inherit;">
-      <div class="rec-video-thumb">
-        <% if (randomVideo.thumbnailUrl) { %>
-          <img src="<%= randomVideo.thumbnailUrl %>" alt="<%= randomVideo.title %>" loading="lazy">
-        <% } else { %>
-          <img src="/images/siteicon.svg" alt="thumb" loading="lazy">
-        <% } %>
-      </div>
-      <div class="rec-video-body">
-        <div class="rec-video-label">▶ おすすめ動画</div>
-        <div class="rec-video-title"><%= randomVideo.title %></div>
-        <div class="rec-video-date"><%= randomVideo.publishedAtJp || '' %></div>
-      </div>
-    </a>
-  <% } %>
 </div>
-
-
-

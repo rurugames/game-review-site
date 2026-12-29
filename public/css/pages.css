@@ -102,3 +102,9 @@
 /* DMMウィジェット（外部のiframe）が画面より広いときは、中でスクロールさせる */
 ins.dmm-widget-placement { display: block; max-width: 100%; overflow-x: auto; }
 .content-area { overflow-x: clip; }
+
+/* パンくず・おすすめ動画（1本） */
+.pg-crumb { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.9rem; font-size: 0.82rem; color: var(--muted); }
+.pg-crumb a { color: var(--muted); text-decoration: none; }
+.pg-crumb a:hover { color: var(--text); }
+.vy-grid.is-one { grid-template-columns: minmax(0, 360px); }
