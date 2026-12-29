@@ -310,6 +310,17 @@ router.get('/', async (req, res) => {
       : await GalleryImage.find({ status: 'published' })
           .sort({ uploadDate: -1 })
           .limit(5);
+    // いいねランキング（画像／GIF のTOP10。公開中で、いいねが1件以上のものだけ）
+    const galleryDisabled = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1';
+    const likeRanking = async (isGif) => galleryDisabled ? [] : GalleryImage.aggregate([
+      { $match: { status: 'published', r2Key: isGif ? { $regex: /\.gif$/i } : { $not: /\.gif$/i } } },
+      { $addFields: { likeCount: { $size: { $ifNull: ['$likes', []] } } } },
+      { $match: { likeCount: { $gte: 1 } } },
+      { $sort: { likeCount: -1, views: -1, uploadDate: -1, _id: -1 } },
+      { $limit: 10 },
+      { $project: { title: 1, r2Url: 1, r2Key: 1, likes: 1, views: 1 } },
+    ]);
+    const [imageLikeRanking, gifLikeRanking] = await Promise.all([likeRanking(false), likeRanking(true)]);
 
     // YouTube Data API v3
     const youtubeChannelId = process.env.YOUTUBE_CHANNEL_ID || '';
@@ -395,6 +406,8 @@ router.get('/', async (req, res) => {
       metaDescription: '成人向け同人PCゲームの最新記事・人気ランキング・おすすめ動画をまとめてチェックできます。',
       articles,
       latestGalleryImages,
+      imageLikeRanking,
+      gifLikeRanking,
       heroHtml,
       reviewMonthlyBest,
       latestProducts,

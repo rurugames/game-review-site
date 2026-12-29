@@ -183,7 +183,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:16px;">
             <% bookmarkedImages.forEach(function(img) { %>
               <div style="width:150px; text-align:center;">
-                <a href="/gallery/<%= img._id %>" style="display:block; text-decoration:none;">
+                <a href="/gallery" style="display:block; text-decoration:none;">
                   <img src="<%= img.r2Url %>" alt="<%= img.title %>" style="width:100%; height:150px; object-fit:cover; border-radius:8px; border:1px solid #ddd;">
                   <div style="font-size:13px; margin-top:6px; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                     <%= img.tags && img.tags.length > 0 ? img.tags.join(', ') : 'タグなし' %>

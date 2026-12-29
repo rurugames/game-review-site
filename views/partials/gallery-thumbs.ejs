@@ -1,16 +1,21 @@
 <%# 公開ギャラリーのサムネイル一覧（管理画面と同じ形）。クリックで原寸表示。
     locals: images（必須）, altPrefix（任意）, adTag（任意）, emptyText（任意） %>
+<% const gvU = (typeof uid !== 'undefined' && uid) ? '-' + uid : ''; %>
 <% const gvEvery = (typeof adEvery !== 'undefined' && adEvery > 0) ? adEvery : 30; %>
 <% const gvAlt = (typeof altPrefix !== 'undefined' && altPrefix) ? altPrefix : 'ギャラリー'; %>
 <% if (images && images.length > 0) { %>
-  <div class="gv-grid<%= (typeof galleryType !== 'undefined' && galleryType === 'gif') ? ' is-large' : '' %>" id="gvGrid">
+  <div class="gv-grid<%= (typeof galleryType !== 'undefined' && galleryType === 'gif') ? ' is-large' : '' %>" id="gvGrid<%= gvU %>">
     <% images.forEach(function(img, index) { %>
       <a class="gv-tile" href="/gallery/<%= img._id %>"
          data-full="<%= img.r2Url %>"
          data-title="<%= img.title || '名称未設定' %>"
          data-likes="<%= img.likes ? img.likes.length : 0 %>"
+         data-views="<%= img.views || 0 %>"
+         data-liked="<%= (typeof user !== 'undefined' && user && img.likes && img.likes.some(function(u){ return String(u) === String(user._id); })) ? '1' : '0' %>"
          data-id="<%= img._id %>">
         <img src="<%= img.r2Url %>" alt="<%= gvAlt %> - <%= img.title %>" loading="lazy" decoding="async">
+        <% if (typeof rank !== 'undefined' && rank) { %><span class="gv-rank gv-rank-<%= index < 3 ? index + 1 : 4 %>"><%= index + 1 %></span><% } %>
+        <span class="gv-tile-stats"><span class="gv-st-likes">♥ <%= img.likes ? img.likes.length : 0 %></span><span class="gv-st-views">👁 <%= img.views || 0 %></span></span>
         <span class="gv-tile-name"><%= img.title || '名称未設定' %></span>
       </a>
       <%# 一定枚数ごとに、Koma アプリの案内と広告を交互に差し込む（奇数番目=Koma、偶数番目=広告） %>
@@ -30,14 +35,16 @@
     <% }); %>
   </div>
 
-  <div id="gvLightbox" class="gv-lightbox" hidden role="dialog" aria-modal="true" aria-label="画像の表示">
+  <div id="gvLightbox<%= gvU %>" class="gv-lightbox" hidden role="dialog" aria-modal="true" aria-label="画像の表示">
     <button type="button" class="gv-lb-close" aria-label="閉じる">✕</button>
     <button type="button" class="gv-lb-nav gv-lb-prev" aria-label="前の画像">‹</button>
     <figure>
-      <img id="gvLbImg" alt="">
+      <img id="gvLbImg<%= gvU %>" alt="">
       <figcaption>
-        <span id="gvLbCap"></span>
-        <a id="gvLbLink" href="#" class="gv-lb-detail">詳細・コメントを見る</a>
+        <span id="gvLbCap<%= gvU %>"></span>
+        <button type="button" id="gvLbLike<%= gvU %>" class="gv-lb-like" aria-pressed="false">♡ <span id="gvLbLikeCount<%= gvU %>">0</span></button>
+        <span class="gv-lb-views" title="閲覧数">👁 <span id="gvLbViews<%= gvU %>">0</span></span>
+        <span id="gvLbMsg<%= gvU %>" class="gv-lb-msg" role="status"></span>
       </figcaption>
     </figure>
     <button type="button" class="gv-lb-nav gv-lb-next" aria-label="次の画像">›</button>
@@ -45,20 +52,54 @@
 
   <script>
   (function () {
-    var tiles = Array.prototype.slice.call(document.querySelectorAll('#gvGrid .gv-tile'));
-    var lb = document.getElementById('gvLightbox');
-    var img = document.getElementById('gvLbImg');
-    var cap = document.getElementById('gvLbCap');
-    var link = document.getElementById('gvLbLink');
+    var tiles = Array.prototype.slice.call(document.querySelectorAll('#gvGrid<%= gvU %> .gv-tile'));
+    var lb = document.getElementById('gvLightbox<%= gvU %>');
+    var img = document.getElementById('gvLbImg<%= gvU %>');
+    var cap = document.getElementById('gvLbCap<%= gvU %>');
+    var likeBtn = document.getElementById('gvLbLike<%= gvU %>');
+    var likeCount = document.getElementById('gvLbLikeCount<%= gvU %>');
+    var msg = document.getElementById('gvLbMsg<%= gvU %>');
+    var viewsEl = document.getElementById('gvLbViews<%= gvU %>');
+    var busy = false;
+    function paintStats(t) {   // 一覧のサムネイル側の表示も合わせて更新する
+      t.querySelector('.gv-st-likes').textContent = '♥ ' + t.dataset.likes;
+      t.querySelector('.gv-st-views').textContent = '👁 ' + t.dataset.views;
+    }
+    var counted = {};
+    async function countView(t) {   // 開いたときに1回だけ閲覧数を数える（同じ画像は開き直しても重ねない）
+      var id = t.dataset.id;
+      if (counted[id]) return;
+      counted[id] = true;
+      try {
+        var res = await fetch('/gallery/' + id + '/view', { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        var data = await res.json();
+        if (typeof data.views === 'number') {
+          t.dataset.views = String(data.views);
+          paintStats(t);
+          if (tiles[cur] === t) viewsEl.textContent = t.dataset.views;
+        }
+      } catch (_) {}
+    }
+    function paintLike(t) {
+      var on = t.dataset.liked === '1';
+      likeBtn.classList.toggle('is-liked', on);
+      likeBtn.setAttribute('aria-pressed', String(on));
+      likeBtn.firstChild.nodeValue = (on ? '♥ ' : '♡ ');
+      likeCount.textContent = t.dataset.likes;
+    }
     var cur = -1;
     function showAt(i) {
       cur = (i + tiles.length) % tiles.length;
       var t = tiles[cur];
       img.src = t.dataset.full;
       img.alt = t.dataset.title;
-      cap.textContent = t.dataset.title + '（' + (cur + 1) + ' / ' + tiles.length + '）　♥ ' + t.dataset.likes;
-      link.href = '/gallery/' + t.dataset.id;
+      cap.textContent = t.dataset.title + '（' + (cur + 1) + ' / ' + tiles.length + '）';
+      msg.innerHTML = '';
+      paintLike(t);
+      viewsEl.textContent = t.dataset.views;
       lb.hidden = false;
+      countView(t);
     }
     function closeLb() { lb.hidden = true; img.removeAttribute('src'); cur = -1; }
     tiles.forEach(function (t, i) {
@@ -68,8 +109,31 @@
         showAt(i);
       });
     });
+    likeBtn.addEventListener('click', async function () {
+      if (busy || cur < 0) return;
+      busy = true;
+      var t = tiles[cur];
+      try {
+        var res = await fetch('/gallery/' + t.dataset.id + '/like', { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        if (res.status === 401) {
+          msg.innerHTML = 'いいねするには <a href="/auth/google">ログイン</a> してください';
+        } else if (res.ok) {
+          var data = await res.json();
+          t.dataset.liked = data.liked ? '1' : '0';
+          t.dataset.likes = String(data.likeCount);
+          msg.textContent = '';
+          paintLike(t);
+          paintStats(t);
+        } else {
+          msg.textContent = 'いいねに失敗しました';
+        }
+      } catch (_) {
+        msg.textContent = 'いいねに失敗しました';
+      }
+      busy = false;
+    });
     lb.addEventListener('click', function (e) {
-      if (e.target.closest('.gv-lb-detail')) return;
+      if (e.target.closest('.gv-lb-like') || e.target.closest('.gv-lb-msg')) return;   // いいね操作では閉じない
       if (e.target.closest('.gv-lb-prev')) showAt(cur - 1);
       else if (e.target.closest('.gv-lb-next')) showAt(cur + 1);
       else closeLb();   // 絵・背景・✕のどこをクリックしても閉じる

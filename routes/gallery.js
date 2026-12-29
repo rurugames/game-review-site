@@ -305,6 +305,14 @@ router.post('/admin/bulk-delete', ensureAdmin, async (req, res) => {
 
 // ギャラリートップ（最新順のサムネイル一覧＋絞り込み＋ページ送り）
 const GALLERY_PAGE_SIZES = [50, 100, 200, 300];
+// 並び順（キー → 表示名・ソート条件）。同数のときは新しい順で安定させる
+const GALLERY_SORTS = {
+  new:   { label: '新着順',         sort: { uploadDate: -1, _id: -1 } },
+  old:   { label: '古い順',         sort: { uploadDate: 1, _id: 1 } },
+  likes: { label: 'いいねが多い順', sort: { likeCount: -1, uploadDate: -1, _id: -1 } },
+  views: { label: '閲覧数が多い順', sort: { views: -1, uploadDate: -1, _id: -1 } },
+  title: { label: 'タイトル順',     sort: { title: 1, _id: 1 } },
+};
 router.get('/', async (req, res) => {
   try {
     const galleryType = galleryTypeOf(req);
@@ -314,6 +322,7 @@ router.get('/', async (req, res) => {
     // GIF は重いので10件固定（件数の切り替えも無効）
     const perPage = galleryType === 'gif' ? 10 : (GALLERY_PAGE_SIZES.includes(reqPer) ? reqPer : 100);
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const sortKey = Object.prototype.hasOwnProperty.call(GALLERY_SORTS, req.query.sort) ? req.query.sort : 'new';
 
     const and = [{ status: 'published' }, typeCond(galleryType)];
     if (folder) {
@@ -327,12 +336,14 @@ router.get('/', async (req, res) => {
 
     const [total, images, folderRows] = await Promise.all([
       GalleryImage.countDocuments(filter),
-      GalleryImage.find(filter)
-        .sort({ uploadDate: -1, _id: -1 })
-        .skip((page - 1) * perPage)
-        .limit(perPage)
-        .select('title r2Url r2Key tags likes uploadDate')
-        .lean(),
+      GalleryImage.aggregate([
+        { $match: filter },
+        { $addFields: { likeCount: { $size: { $ifNull: ['$likes', []] } } } },
+        { $sort: GALLERY_SORTS[sortKey].sort },
+        { $skip: (page - 1) * perPage },
+        { $limit: perPage },
+        { $project: { title: 1, r2Url: 1, r2Key: 1, tags: 1, likes: 1, views: 1, uploadDate: 1 } },
+      ]),
       GalleryImage.aggregate([
         { $match: { status: 'published', ...typeCond(galleryType) } },
         { $project: { folder: { $let: { vars: { parts: { $split: ['$r2Key', '/'] } }, in: { $cond: [{ $gt: [{ $size: '$$parts' }, 1] }, { $arrayElemAt: ['$$parts', 0] }, 'その他'] } } } } },
@@ -354,6 +365,7 @@ router.get('/', async (req, res) => {
       images,
       folders: folderRows,
       folder, q, perPage, page, totalPages, total,
+      sortKey, sortOptions: Object.keys(GALLERY_SORTS).map((k) => ({ key: k, label: GALLERY_SORTS[k].label })),
       pageSizes: GALLERY_PAGE_SIZES,
       user: req.user,
       randomVideo,
@@ -490,67 +502,37 @@ router.get('/tag/:tag', async (req, res) => {
 });
 
 // 画像詳細ページ
-router.get('/:id', async (req, res) => {
+// 詳細ページは廃止（一覧のライトボックスで表示・いいねする）。旧URLは一覧へ。
+// ※ SNS ボット向けのカード表示は、この手前の socialCard ミドルウェアが先に処理する
+router.get('/:id', (req, res) => res.redirect(301, '/gallery'));
+
+// 閲覧数（拡大表示で開いたときに1回数える。同じ人の同じ画像は、セッション中は重ねて数えない）
+router.post('/:id/view', async (req, res) => {
   try {
-    // ロボットが見に来た分は閲覧数に数えない
-    const image = isBotRequest(req)
-      ? await GalleryImage.findById(req.params.id)
-      : await GalleryImage.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { new: true });
-    if (!image || image.status !== 'published') {
-      return res.status(404).send('画像が見つかりません。');
+    if (isBotRequest(req)) return res.json({ counted: false });
+    const seen = (req.session && req.session.galleryViewed) || [];
+    const id = String(req.params.id);
+    let image;
+    if (seen.includes(id)) {
+      image = await GalleryImage.findOne({ _id: id, status: 'published' }).select('views').lean();
+      if (!image) return res.status(404).json({ error: '画像が見つかりません' });
+      return res.json({ counted: false, views: image.views || 0 });
     }
-
-    const comments = await GalleryComment.find({ image: image._id })
-      .populate('author', 'displayName profilePhoto')
-      .sort({ createdAt: 1 });
-
-    const liked = req.user
-      ? image.likes.some(uid => String(uid) === String(req.user._id))
-      : false;
-
-    const bookmarked = req.user
-      ? (image.bookmarks && image.bookmarks.some(uid => String(uid) === String(req.user._id)))
-      : false;
-
-    const randomVideo = await fetchOneRandomVideo();
-
-    let adHtml = null;
-    const tagToSearch = (image.tags && image.tags.length > 0) ? image.tags[0] : null;
-    if (tagToSearch) {
-      const specificAd = await AdTag.findOne({ keyword: tagToSearch, isActive: true }).lean();
-      if (specificAd) adHtml = specificAd.adHtml;
-    }
-    if (!adHtml) {
-      const defaultAd = await AdTag.findOne({ keyword: 'default', isActive: true }).lean();
-      if (defaultAd) adHtml = defaultAd.adHtml;
-    }
-
-    const folderName = image.r2Key ? image.r2Key.split('/')[0] : '画像';
-
-      res.render('gallery-detail', {
-        metaRating: isAdultImage(image) ? 'adult' : '',
-        ...(image.cardUrl ? { ogImage: encodeURI(image.cardUrl) } : {}),
-        title: image.title + ' | 「' + folderName + '」のCG・イラスト画像',
-        metaDescription: '同人ゲーム・作品「' + folderName + '」の画像「' + image.title + '」。タグ: ' + (image.tags ? image.tags.join(', ') : '') + '。',
-        image,
-        comments,
-        liked,
-      bookmarked,
-      queryError: req.query.error === '1',
-      randomVideo,
-      user: req.user,
-      adTag: adHtml
-    });
+    image = await GalleryImage.findOneAndUpdate(
+      { _id: id, status: 'published' }, { $inc: { views: 1 } }, { new: true }
+    ).select('views').lean();
+    if (!image) return res.status(404).json({ error: '画像が見つかりません' });
+    if (req.session) req.session.galleryViewed = [...seen, id].slice(-500);
+    return res.json({ counted: true, views: image.views || 0 });
   } catch (err) {
-    console.error('Gallery Detail Error:', err);
-    res.status(500).send('エラーが発生しました。');
+    console.error('View count error:', err);
+    return res.status(500).json({ error: '閲覧数の更新に失敗しました' });
   }
 });
 
-// いいねトグル（ログイン必須、JSON API）
 router.post('/:id/like', ensureAuth, async (req, res) => {
   try {
-    const image = await GalleryImage.findById(req.params.id);
+    const image = await GalleryImage.findOne({ _id: req.params.id, status: 'published' });
     if (!image) return res.status(404).json({ error: '画像が見つかりません' });
 
     const userId = req.user._id;
@@ -591,47 +573,6 @@ router.post('/:id/bookmark', ensureAuth, async (req, res) => {
   } catch (err) {
     console.error('Bookmark Error:', err);
     res.status(500).json({ error: 'ブックマークの処理に失敗しました' });
-  }
-});
-
-// コメント投稿（ログイン必須）
-router.post('/:id/comment', ensureAuth, async (req, res) => {
-  try {
-    const image = await GalleryImage.findById(req.params.id);
-    if (!image) return res.status(404).send('画像が見つかりません。');
-
-    const content = String(req.body.content || '').trim();
-    if (!content || content.length > 500) {
-      return res.redirect(`/gallery/${req.params.id}?error=1`);
-    }
-
-    await GalleryComment.create({
-      image: image._id,
-      author: req.user._id,
-      content
-    });
-
-    res.redirect(`/gallery/${req.params.id}#comments`);
-  } catch (err) {
-    console.error('Comment Error:', err);
-    res.redirect(`/gallery/${req.params.id}?error=1`);
-  }
-});
-
-// コメント削除（本人のみ）
-router.post('/comment/:commentId/delete', ensureAuth, async (req, res) => {
-  try {
-    const comment = await GalleryComment.findById(req.params.commentId);
-    if (!comment) return res.status(404).send('コメントが見つかりません。');
-    if (String(comment.author) !== String(req.user._id)) {
-      return res.status(403).send('削除権限がありません。');
-    }
-    const imageId = comment.image;
-    await comment.deleteOne();
-    res.redirect(`/gallery/${imageId}#comments`);
-  } catch (err) {
-    console.error('Comment Delete Error:', err);
-    res.status(500).send('削除に失敗しました。');
   }
 });
 

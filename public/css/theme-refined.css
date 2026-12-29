@@ -575,3 +575,19 @@ body .content-body article[style*="99,102,241"] {
 .gv-grid.is-large .gv-tile img { object-fit: contain; background: #0b0c0f; }
 .gv-grid.is-large .gv-tile-name { font-size: .78rem; padding: .35rem .6rem; }
 .gv-fixed-note { align-self: center; color: var(--muted); font-size: .8rem; }
+.gv-lb-like { background: var(--surface); color: #fff; border: 1px solid var(--line-strong); border-radius: 999px; padding: .35rem 1rem; font-size: .95rem; cursor: pointer; }
+.gv-lb-like:hover { border-color: #e05c8a; }
+.gv-lb-like.is-liked { color: #ff6b9a; border-color: #e05c8a; }
+.gv-lb-msg { align-self: center; }
+.gv-lb-msg a { color: var(--accent-text); text-decoration: underline; }
+
+/* サムネイル左上にいいね数・閲覧数、拡大表示にも閲覧数 */
+.gv-tile-stats { position: absolute; top: 4px; left: 4px; display: flex; gap: .35rem; padding: .1rem .35rem; font-size: .62rem; line-height: 1.4; color: #fff; background: rgba(0,0,0,.62); border-radius: 999px; }
+.gv-grid.is-large .gv-tile-stats { font-size: .78rem; padding: .15rem .55rem; top: 8px; left: 8px; }
+.gv-lb-views { align-self: center; color: var(--muted); font-size: .9rem; }
+
+/* ホームのいいねランキング：順位バッジ */
+.gv-rank { position: absolute; top: 4px; right: 4px; min-width: 22px; height: 22px; padding: 0 5px; display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.7); border: 1px solid var(--line-strong); border-radius: 999px; }
+.gv-rank-1 { background: #c9a227; border-color: #c9a227; color: #16130a; }
+.gv-rank-2 { background: #a9adb5; border-color: #a9adb5; color: #14161a; }
+.gv-rank-3 { background: #b0703c; border-color: #b0703c; color: #fff; }

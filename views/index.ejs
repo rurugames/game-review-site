@@ -101,7 +101,7 @@
   <div class="panel">
     <div class="panel-body" style="display: flex; gap: 8px; overflow-x: auto; padding: 12px;">
       <% latestGalleryImages.forEach(img => { %>
-        <a href="/gallery/<%= img._id %>" style="flex: 0 0 calc(20% - 7px); min-width: 120px; aspect-ratio: 1; display: block; overflow: hidden; border-radius: 4px;">
+        <a href="/gallery" style="flex: 0 0 calc(20% - 7px); min-width: 120px; aspect-ratio: 1; display: block; overflow: hidden; border-radius: 4px;">
           <img src="<%= img.r2Url %>" alt="<%= img.title %>" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
         </a>
       <% }) %>
@@ -109,6 +109,19 @@
   </div>
 </section>
 <% } %>
+
+<% [['image', '画像のいいねランキング TOP10', typeof imageLikeRanking !== 'undefined' ? imageLikeRanking : []],
+    ['gif', 'GIFのいいねランキング TOP10', typeof gifLikeRanking !== 'undefined' ? gifLikeRanking : []]].forEach(function(r) { %>
+  <% if (!disablePublicGallery && r[2] && r[2].length > 0) { %>
+  <section class="gallery-section page-section">
+    <div class="page-header" style="justify-content: space-between; display: flex; align-items: center;">
+      <h2 class="section-title"><%= r[1] %></h2>
+      <a href="/gallery?sort=likes<%= r[0] === 'gif' ? '&type=gif' : '' %>" class="btn-more">ギャラリーへ</a>
+    </div>
+    <%- include('partials/gallery-thumbs', { images: r[2], uid: 'rank-' + r[0], rank: true, altPrefix: r[1], adTag: null }) %>
+  </section>
+  <% } %>
+<% }); %>
 
 <% 
   // JST基準で「今月」を作る

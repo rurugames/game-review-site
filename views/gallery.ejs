@@ -134,7 +134,7 @@
 
   <div class="gallery-header">
     <h1>ギャラリー</h1>
-    <p>アニメ・ゲームキャラクターイラスト（新しい順）</p>
+    <p>アニメ・ゲームキャラクターイラスト</p>
   </div>
 
   <%- include('partials/gallery-tabs', { galleryType: galleryType, tabBase: '/gallery' }) %>
@@ -151,6 +151,13 @@
     </label>
     <label class="gv-keyword">キーワード（タイトル・タグ）
       <input type="search" name="q" value="<%= q %>" placeholder="例：Nino、Takina">
+    </label>
+    <label>並び順
+      <select name="sort" onchange="this.form.submit()">
+        <% sortOptions.forEach(function(o){ %>
+          <option value="<%= o.key %>" <%= o.key === sortKey ? 'selected' : '' %>><%= o.label %></option>
+        <% }); %>
+      </select>
     </label>
     <% if (galleryType !== 'gif') { %>
     <label>表示件数
@@ -177,7 +184,7 @@
   <%- include('partials/gallery-thumbs', { images: images, altPrefix: folder || 'ギャラリー', adTag: adTag, emptyText: '条件に合う' + (galleryType === 'gif' ? 'GIF' : '画像') + 'がありません。' }) %>
 
   <% if (totalPages > 1) { %>
-    <% const qs = function(p){ const a = ['page=' + p]; if (galleryType === 'gif') a.push('type=gif'); if (folder) a.push('folder=' + encodeURIComponent(folder)); if (q) a.push('q=' + encodeURIComponent(q)); if (galleryType !== 'gif' && perPage !== 100) a.push('per=' + perPage); return '/gallery?' + a.join('&'); }; %>
+    <% const qs = function(p){ const a = ['page=' + p]; if (galleryType === 'gif') a.push('type=gif'); if (folder) a.push('folder=' + encodeURIComponent(folder)); if (q) a.push('q=' + encodeURIComponent(q)); if (galleryType !== 'gif' && perPage !== 100) a.push('per=' + perPage); if (sortKey !== 'new') a.push('sort=' + sortKey); return '/gallery?' + a.join('&'); }; %>
     <nav class="gv-pager" aria-label="ページ送り">
       <% if (page > 1) { %><a href="<%= qs(page - 1) %>">前へ</a><% } %>
       <span><%= page %> / <%= totalPages %></span>
