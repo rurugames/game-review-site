@@ -6,44 +6,6 @@
         <button type="submit" class="btn-primary">検索</button>
       </div>
 
-      <div class="filter-bar">
-        <div class="filter-grid">
-          <div class="filter-item">
-            <label class="filter-label">ジャンル</label>
-            <select name="genre">
-              <option value="">すべて</option>
-              <% if (typeof genres !== 'undefined') { %>
-                <% genres.forEach(function(g){ %>
-                  <option value="<%= g %>" <%= (filters && filters.genre === g) ? 'selected' : '' %>><%= g %></option>
-                <% }); %>
-              <% } %>
-            </select>
-          </div>
-
-          <div class="filter-item">
-            <label class="filter-label">価格 (¥)</label>
-            <div class="price-inputs">
-              <input type="number" name="minPrice" placeholder="最小" value="<%= filters && filters.minPrice ? filters.minPrice : '' %>" />
-              <span class="sep">〜</span>
-              <input type="number" name="maxPrice" placeholder="最大" value="<%= filters && filters.maxPrice ? filters.maxPrice : '' %>" />
-            </div>
-          </div>
-
-          <div class="filter-item">
-            <label class="filter-label">リリース日</label>
-            <div class="date-inputs">
-              <input type="date" name="fromDate" value="<%= filters && filters.fromDate ? filters.fromDate : '' %>" />
-              <span class="sep">〜</span>
-              <input type="date" name="toDate" value="<%= filters && filters.toDate ? filters.toDate : '' %>" />
-            </div>
-          </div>
-        </div>
-
-        <div class="filter-actions">
-          <button type="submit" class="btn-primary">適用</button>
-          <button type="button" id="clearFilters" class="btn-secondary">クリア</button>
-        </div>
-      </div>
     </form>
 
     <div class="search-summary">

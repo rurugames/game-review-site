@@ -1,103 +1,34 @@
-<section class="articles-section page-section">
-  <div class="page-header">
-    <div class="channel-header">
-      <div class="channel-brand">
-        <img src="/images/ruruGames.svg" alt="ruruGames" class="channel-icon" loading="lazy">
-        <div>
-          <h1 class="section-title" style="margin-bottom: 0.1rem;">R18同人ゲームプレイ動画</h1>
-          <p class="section-lead" style="margin: 0;">
-            YouTube【ruruGamesJPチャンネル】の新着動画・おすすめ動画を一覧表示します。
-          </p>
-        </div>
+<section class="pg">
+  <header class="pg-head pg-head-row">
+    <div class="pg-brand">
+      <img src="/images/ruruGames.svg" alt="ruruGames" loading="lazy">
+      <div>
+        <h1>R18同人ゲームプレイ動画</h1>
+        <p>YouTube【ruruGamesJPチャンネル】の新着動画・おすすめ動画を一覧表示します。</p>
       </div>
-
-      <% if (youtubeChannelId) { %>
-        <a class="btn-secondary" href="https://www.youtube.com/channel/<%= youtubeChannelId %>" target="_blank" rel="noopener">チャンネルを見る</a>
-      <% } %>
-
     </div>
-  </div>
+    <% if (youtubeChannelId) { %>
+      <a class="btn-secondary" href="https://www.youtube.com/channel/<%= youtubeChannelId %>" target="_blank" rel="noopener">チャンネルを見る</a>
+    <% } %>
+  </header>
 
   <% if ((!latestVideos || latestVideos.length === 0) && (!recommendedVideos || recommendedVideos.length === 0)) { %>
-    <div class="panel">
-      <div class="panel-body">
-        <p class="section-lead">表示できる動画がありません。YouTube API設定を確認してください。</p>
+    <p class="section-lead">表示できる動画がありません。YouTube API設定を確認してください。</p>
+  <% } %>
+
+  <% [['新着動画', '最新アップロード', typeof latestVideos !== 'undefined' ? latestVideos : []],
+      ['おすすめ動画', 'ピックアップ', typeof recommendedVideos !== 'undefined' ? recommendedVideos : []]].forEach(function(g) { %>
+    <% if (g[2] && g[2].length > 0) { %>
+      <h2 class="pg-sub"><%= g[0] %><small><%= g[1] %></small></h2>
+      <div class="vy-grid">
+        <% g[2].slice(0, 6).forEach(function(v) { %>
+          <a class="vy-card" href="<%= v.url %>" target="_blank" rel="noopener">
+            <span class="vy-thumb"><img src="<%= v.thumbnailUrl || '/images/siteicon.svg' %>" alt="" loading="lazy" decoding="async"></span>
+            <span class="vy-title"><%= v.title %></span>
+            <span class="vy-date"><%= v.publishedAtJp || '' %></span>
+          </a>
+        <% }) %>
       </div>
-    </div>
-  <% } %>
-
-  <% if (latestVideos && latestVideos.length > 0) { %>
-    <div class="page-header" style="margin-top: 1.25rem;">
-      <h2 class="section-title" style="font-size: 1.4rem;">新着動画</h2>
-      <p class="section-lead">最新アップロード（最大5件）</p>
-    </div>
-
-    <div class="articles-grid modern-grid">
-      <% latestVideos.slice(0, 5).forEach(function(v){ %>
-        <div class="panel">
-          <div class="panel-body">
-            <article class="post-card">
-              <a class="post-cover" href="<%= v.url %>" target="_blank" rel="noopener">
-                <% if (v.thumbnailUrl) { %>
-                  <img src="<%= v.thumbnailUrl %>" alt="<%= v.title %>" loading="lazy">
-                <% } else { %>
-                  <img src="/images/siteicon.svg" alt="thumb" loading="lazy">
-                <% } %>
-              </a>
-              <div class="post-body">
-                <div class="meta-row">
-                  <span class="tag genre">YouTube</span>
-                  <span class="tag">#新着</span>
-                </div>
-                <h3 class="post-title"><a href="<%= v.url %>" target="_blank" rel="noopener"><%= v.title %></a></h3>
-                <div class="post-sub"><span class="date"><%= v.publishedAtJp || '' %></span></div>
-                <p class="post-excerpt"><%= v.shortDescription || '' %></p>
-                <div class="post-actions">
-                  <a class="btn-read-more" href="<%= v.url %>" target="_blank" rel="noopener">YouTubeで見る</a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      <% }); %>
-    </div>
-  <% } %>
-
-  <% if (recommendedVideos && recommendedVideos.length > 0) { %>
-    <div class="page-header" style="margin-top: 1.25rem;">
-      <h2 class="section-title" style="font-size: 1.4rem;">おすすめ動画</h2>
-      <p class="section-lead">ピックアップ（最大5件）</p>
-    </div>
-
-    <div class="articles-grid modern-grid">
-      <% recommendedVideos.slice(0, 5).forEach(function(v){ %>
-        <div class="panel">
-          <div class="panel-body">
-            <article class="post-card">
-              <a class="post-cover" href="<%= v.url %>" target="_blank" rel="noopener">
-                <% if (v.thumbnailUrl) { %>
-                  <img src="<%= v.thumbnailUrl %>" alt="<%= v.title %>" loading="lazy">
-                <% } else { %>
-                  <img src="/images/siteicon.svg" alt="thumb" loading="lazy">
-                <% } %>
-              </a>
-              <div class="post-body">
-                <div class="meta-row">
-                  <span class="tag genre">YouTube</span>
-                  <span class="tag">#おすすめ</span>
-                </div>
-                <h3 class="post-title"><a href="<%= v.url %>" target="_blank" rel="noopener"><%= v.title %></a></h3>
-                <div class="post-sub"><span class="date"><%= v.publishedAtJp || '' %></span></div>
-                <p class="post-excerpt"><%= v.shortDescription || '' %></p>
-                <div class="post-actions">
-                  <a class="btn-read-more" href="<%= v.url %>" target="_blank" rel="noopener">YouTubeで見る</a>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      <% }); %>
-    </div>
-
-  <% } %>
+    <% } %>
+  <% }) %>
 </section>

@@ -1,0 +1,104 @@
+/* 全ページ共通の仕上げ（ホームと同じ書体・画像主役の見せ方）
+   読み込み順：style → theme-refined → layout-modern → pages → (home) */
+
+:root { --display: 'Dela Gothic One', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; }
+
+/* 見出しは太い書体で統一 */
+.section-title,
+.fv-header h1, .fv-show-title,
+.help-hero h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ---------- ページの頭（左そろえ） ---------- */
+.pg { max-width: var(--maxw, 1280px); margin: 0 auto; }
+.pg-head { margin: 0 0 1.6rem; }
+.pg-head h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  line-height: 1.3;
+  color: var(--text);
+}
+.pg-head p { margin-top: 0.5rem; color: var(--muted); font-size: 0.92rem; line-height: 1.7; max-width: 40em; }
+.pg-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.pg-brand { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.pg-brand img { width: auto; max-width: 140px; height: 48px; border-radius: 8px; flex: none; }
+.content-area .pg-sub { display: flex; align-items: baseline; gap: 0.8rem; margin: 2.6rem 0 1rem; font-family: var(--display); font-weight: 400; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.35; }
+.pg-sub small { font-family: 'Inter', 'Noto Sans JP', sans-serif; font-size: 0.78rem; color: var(--muted); }
+
+/* ギャラリーの頭も左そろえに */
+.content-area .gallery-header, .content-area .gs-header { text-align: left; }
+.content-area .gallery-header h1, .content-area .gs-header h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.3; color: var(--text); }
+
+/* ---------- 画像／GIF のタブ：下線タブ ---------- */
+.gv-tabs { display: flex; gap: 1.8rem; margin: 0 0 1.3rem; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; overflow: visible; }
+.gv-tab { padding: 0.55rem 0; margin-bottom: -1px; font-size: 0.95rem; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; }
+.gv-tab + .gv-tab { border-left: 0; }
+.gv-tab:hover { color: var(--text); }
+.gv-tab.is-active { color: var(--text); background: none; border-bottom-color: var(--accent-text); }
+
+/* 絞り込み：枠で囲まず、下線で区切る */
+.content-area .gv-filter { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0 0 1rem; }
+
+/* サムネイル：枠なし・少し丸く */
+.gv-tile { border: 0; border-radius: 6px; }
+.gv-tile img { transition: transform 0.5s var(--ease-out, ease); }
+.gv-tile:hover img { transform: scale(1.04); }
+
+/* ページ送り */
+.gv-pager, .pg-pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 2rem 0; color: var(--muted); }
+.gv-pager a, .pg-pager a { padding: 0.45rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text); text-decoration: none; }
+.gv-pager a:hover, .pg-pager a:hover { border-color: var(--accent-text); }
+
+/* ---------- 動画の一覧カード（無料動画・プレイ動画の共通） ---------- */
+.vd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.vd-card {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 16 / 10; border-radius: 8px; background: var(--surface-2);
+  color: #fff; text-decoration: none;
+}
+.vd-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out, ease); }
+.vd-card:hover img { transform: scale(1.04); }
+.vd-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 38%, rgba(0, 0, 0, 0.84)); }
+.vd-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; gap: 0.25rem; padding: 0.9rem 1rem; }
+.vd-title { font-size: 0.9rem; font-weight: 700; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vd-sub { font-size: 0.76rem; color: rgba(255, 255, 255, 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vd-admin { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.vd-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+
+/* YouTube：サムネイルを大きく、文字は下に */
+.vy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
+.vy-card { display: grid; align-content: start; gap: 0.6rem; color: var(--text); text-decoration: none; }
+.vy-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--surface-2); }
+.vy-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease-out, ease); }
+.vy-card:hover .vy-thumb img { transform: scale(1.04); }
+.vy-title { font-size: 0.95rem; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vy-date { font-size: 0.76rem; color: var(--muted); }
+
+/* ---------- 無料動画の詳細 ---------- */
+.content-area .fv-show-title { font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-tile img, .vd-card img, .vy-thumb img { transition: none; }
+  .gv-tile:hover img, .vd-card:hover img, .vy-card:hover .vy-thumb img { transform: none; }
+}
+@media (max-width: 900px) {
+  .vd-grid, .vy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .vd-grid, .vy-grid { grid-template-columns: minmax(0, 1fr); }
+  .gv-tabs { gap: 1.4rem; }
+}
+
+.content-area .help-hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.3; }
+
+/* 検索 */
+.content-area .search-summary h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 2.6vw, 1.8rem); line-height: 1.35; }
+.content-area .search-results h3 { font-family: var(--display); font-weight: 400; font-size: 1.3rem; margin: 2rem 0 1rem; }
+
+/* DMMウィジェット（外部のiframe）が画面より広いときは、中でスクロールさせる */
+ins.dmm-widget-placement { display: block; max-width: 100%; overflow-x: auto; }
+.content-area { overflow-x: clip; }

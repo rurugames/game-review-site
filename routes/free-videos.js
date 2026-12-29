@@ -17,14 +17,20 @@ async function fetchDefaultAdTag() {
 // @desc    無料動画一覧
 router.get('/', async (req, res) => {
   try {
-    const [videos, adTag] = await Promise.all([
-      FreeVideo.find({ status: 'published' }).sort({ createdAt: -1 }).lean(),
+    const PER_PAGE = 24;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const [videos, total, adTag] = await Promise.all([
+      FreeVideo.find({ status: 'published' }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * PER_PAGE).limit(PER_PAGE).lean(),
+      FreeVideo.countDocuments({ status: 'published' }),
       fetchDefaultAdTag(),
     ]);
     res.render('free-videos/index', {
       title: 'FANZA無料動画',
       videos,
       adTag,
+      page,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / PER_PAGE)),
     });
   } catch (err) {
     console.error(err);
