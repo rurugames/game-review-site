@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node --max-old-space-size=460 server.js",
     "dev": "nodemon server.js",
+    "auto:free-videos": "node scripts/auto_add_free_videos.js",
     "start:detached": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows-start-detached.ps1",
     "start:detached:debug": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows-start-detached.ps1 -DebugExit",
     "stop:detached": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/windows-stop-detached.ps1",

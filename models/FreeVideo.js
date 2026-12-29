@@ -20,6 +20,13 @@ const FreeVideoSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    // DMM/FANZA の content_id。自動追加の重複防止に使う（手動登録分には無い）
+    contentId: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+    },
     actress: [{ type: String, trim: true }],
     maker: {
       type: String,

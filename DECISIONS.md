@@ -570,3 +570,9 @@
 ## 2026-12-29 ホームに画像／GIFのいいねランキング TOP10
 - ホームの「新着ギャラリー画像」の下に、「画像のいいねランキング TOP10」「GIFのいいねランキング TOP10」を追加。公開中で、いいねが1件以上の画像だけを、いいねの多い順（同数は閲覧数→新しい順）に最大10件。該当が無い種類は枠ごと出さない。ギャラリー公開停止中は出さない。
 - 順位バッジ（1〜3位は金銀銅）付きのサムネイルで、クリックすると拡大表示（その場でいいね可）。「ギャラリーへ」はいいね順の一覧（`/gallery?sort=likes`、GIFは `&type=gif`）へ。共通部品 `gallery-thumbs.ejs` は `uid` を渡すと1ページに複数置ける。
+
+## 2026-12-29 無料動画の自動追加（DMMアフィリエイトAPI）
+- `scripts/auto_add_free_videos.js`（`npm run auto:free-videos`）：DMM アフィリエイトAPI（FANZA動画・人気順）から、未登録の作品を `FreeVideo` に追加する。既定5件／回（`--limit`／`AUTO_FREE_VIDEO_LIMIT`）、`--dry-run` で書き込まず確認、`--keyword` で絞り込み。人気順の上位500件から探す。
+- リンクは API が返す `affiliateURL` をそのまま使う。API に説明文・再生回数が無いため、説明は「メーカー／出演／シリーズ／ジャンル」から組み立て、再生回数は入れない。サムネイルは API の画像URL。
+- 重複防止：`FreeVideo.contentId`（DMM の content_id、unique sparse）と、同じタイトルの既存（手動登録分）で判定。
+- 定期実行：`.github/workflows/auto-add-free-videos.yml`（毎日 日本時間 06:23、手動実行も可）。GitHub の secrets に `MONGODB_URI`・`DMM_API_ID`・`DMM_AFFILIATE_ID`（任意で `AUTO_FREE_VIDEO_LIMIT`）が必要。未設定なら何もせず終了する。

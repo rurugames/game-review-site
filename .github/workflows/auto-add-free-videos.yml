@@ -1,0 +1,45 @@
+name: Auto-add free videos
+
+on:
+  schedule:
+    # 毎日 1 回（UTC 21:23 = 日本時間 06:23）。他の定期ジョブと分をずらしている。
+    - cron: '23 21 * * *'
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: auto-add-free-videos
+  cancel-in-progress: false
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+        run: npm ci --omit=dev
+
+      - name: Add new free videos (DMM Affiliate API)
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          DMM_API_ID: ${{ secrets.DMM_API_ID }}
+          DMM_AFFILIATE_ID: ${{ secrets.DMM_AFFILIATE_ID }}
+          AUTO_FREE_VIDEO_LIMIT: ${{ secrets.AUTO_FREE_VIDEO_LIMIT }}
+        run: |
+          if [ -z "$MONGODB_URI" ] || [ -z "$DMM_API_ID" ] || [ -z "$DMM_AFFILIATE_ID" ]; then
+            echo "MONGODB_URI / DMM_API_ID / DMM_AFFILIATE_ID のいずれかが未設定です。GitHub Actions の secrets に追加してください。(skip)" >&2
+            exit 0
+          fi
+          node scripts/auto_add_free_videos.js
