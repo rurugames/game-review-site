@@ -1,0 +1,5 @@
+<%# 画像／GIF の切り替え。locals: galleryType, tabBase（例 '/gallery' や '/gallery/series/xxx'） %>
+<nav class="gv-tabs" aria-label="表示する種類">
+  <a href="<%= tabBase %>" class="gv-tab<%= galleryType !== 'gif' ? ' is-active' : '' %>" <%- galleryType !== 'gif' ? 'aria-current="page"' : '' %>>画像</a>
+  <a href="<%= tabBase %>?type=gif" class="gv-tab<%= galleryType === 'gif' ? ' is-active' : '' %>" <%- galleryType === 'gif' ? 'aria-current="page"' : '' %>>GIF</a>
+</nav>

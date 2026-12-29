@@ -174,6 +174,14 @@ function ensureAuth(req, res, next) {
   res.status(401).json({ error: 'ログインが必要です' });
 }
 
+// 画像ページと GIF ページを分ける（r2Key の拡張子で判定）
+function galleryTypeOf(req) {
+  return String(req.query.type || '').toLowerCase() === 'gif' ? 'gif' : 'image';
+}
+function typeCond(type) {
+  return type === 'gif' ? { r2Key: { $regex: /\.gif$/i } } : { r2Key: { $not: /\.gif$/i } };
+}
+
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -298,8 +306,9 @@ router.post('/admin/bulk-delete', ensureAdmin, async (req, res) => {
 // ギャラリートップ（フォルダ一覧）
 router.get('/', async (req, res) => {
   try {
+    const galleryType = galleryTypeOf(req);
     const folders = await GalleryImage.aggregate([
-      { $match: { status: 'published' } },
+      { $match: { status: 'published', ...typeCond(galleryType) } },
       {
         $project: {
           folder: {
@@ -330,7 +339,7 @@ router.get('/', async (req, res) => {
     ]);
 
     // 最新画像5件の取得
-    const latestImages = await GalleryImage.find({ status: 'published' })
+    const latestImages = await GalleryImage.find({ status: 'published', ...typeCond(galleryType) })
       .sort({ uploadDate: -1 })
       .limit(5)
       .lean();
@@ -344,6 +353,7 @@ router.get('/', async (req, res) => {
       title: '同人CG・画像ギャラリーまとめ',
       metaRating: ratingOf(latestImages),
       metaDescription: '人気の同人ゲームや人気キャラクターの高画質CG、イラスト画像をタイトル別・タグ別にまとめたギャラリー一覧です。',
+      galleryType,
       folders,
       latestImages,
       user: req.user,
@@ -361,14 +371,15 @@ router.get('/series/:folder', async (req, res) => {
   try {
     const folder = req.params.folder;
     const page = parseInt(req.query.page) || 1;
-    const limit = 20;
+    const limit = 60;
     const skip = (page - 1) * limit;
 
     const regexStr = folder === 'その他'
       ? '^[^/]+\\.[^/]+$'  // スラッシュなし（ルート直下）
       : `^${escapeRegex(folder)}/`;
 
-    const query = { status: 'published', r2Key: { $regex: regexStr } };
+    const galleryType = galleryTypeOf(req);
+    const query = { status: 'published', $and: [{ r2Key: { $regex: regexStr } }, typeCond(galleryType)] };
 
     const [images, total] = await Promise.all([
       GalleryImage.find(query).sort({ uploadDate: -1 }).skip(skip).limit(limit),
@@ -406,6 +417,7 @@ router.get('/series/:folder', async (req, res) => {
       metaRating: ratingOf(images),
       title: `【画像まとめ】${folder}のCG・イラストギャラリー`,
       metaDescription: `同人ゲーム・作品「${folder}」のCGやイラスト画像、関連シーンをまとめた高画質ギャラリーです。`,
+      galleryType,
       folder,
       images,
       likedSet,
@@ -426,10 +438,11 @@ router.get('/tag/:tag', async (req, res) => {
   try {
     const tag = req.params.tag;
     const page = parseInt(req.query.page) || 1;
-    const limit = 20;
+    const limit = 60;
     const skip = (page - 1) * limit;
 
-    const query = { status: 'published', tags: tag };
+    const galleryType = galleryTypeOf(req);
+    const query = { status: 'published', tags: tag, ...typeCond(galleryType) };
 
     const [images, total] = await Promise.all([
       GalleryImage.find(query).sort({ uploadDate: -1 }).skip(skip).limit(limit),
@@ -461,6 +474,7 @@ router.get('/tag/:tag', async (req, res) => {
       metaRating: ratingOf(images),
       title: `【画像まとめ】${tag}のCG・イラストギャラリー`,
       metaDescription: `キャラクターや属性「${tag}」に関連する同人ゲームCG・イラスト画像のまとめギャラリーです。`,
+      galleryType,
       tag,
       images,
       likedSet,

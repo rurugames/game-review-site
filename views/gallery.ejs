@@ -196,6 +196,7 @@
     <h1>ギャラリー</h1>
     <p>アニメ・ゲームキャラクターイラスト</p>
   </div>
+  <%- include('partials/gallery-tabs', { galleryType: galleryType, tabBase: '/gallery' }) %>
 
   <!-- 最新画像セクション -->
   <% if (typeof latestImages !== 'undefined' && latestImages && latestImages.length > 0) { %>
@@ -203,16 +204,7 @@
       <div class="latest-images-title">
         <span style="color: #ff4e6a;">✨</span> 最新の追加画像
       </div>
-      <div class="latest-images-grid">
-        <% latestImages.forEach(function(img) { %>
-          <a href="/gallery/<%= img._id %>" class="latest-image-card">
-            <img src="<%= img.r2Url %>" alt="<%= img.folder || '画像' %>の画像 - <%= img.title %>" class="latest-image-img" loading="lazy">
-            <div class="latest-image-info" title="<%= img.title || '名称未設定' %>">
-              <%= img.title || '名称未設定' %>
-            </div>
-          </a>
-        <% }); %>
-      </div>
+      <%- include('partials/gallery-thumbs', { images: latestImages, altPrefix: '最新の追加画像', adTag: null }) %>
     </div>
   <% } %>
 
@@ -228,7 +220,7 @@
             <%- adTag %>
           </div>
         <% } %>
-        <a href="/gallery/series/<%= encodeURIComponent(f._id) %>" class="series-card">
+        <a href="/gallery/series/<%= encodeURIComponent(f._id) %><%= galleryType === 'gif' ? '?type=gif' : '' %>" class="series-card">
           <% if (f.cover) { %>
             <img src="<%= f.cover %>" alt="<%= f._id %>" class="series-cover" loading="lazy">
           <% } else { %>
@@ -242,7 +234,7 @@
       <% }); %>
     <% } else { %>
       <div style="grid-column: 1 / -1; text-align: center; padding: 60px;">
-        <p>現在表示できる画像がありません。</p>
+        <p>現在表示できる<%= galleryType === 'gif' ? 'GIF' : '画像' %>がありません。</p>
       </div>
     <% } %>
   </div>

@@ -185,59 +185,18 @@
     <p><%= images.length > 0 ? `${images.length} 件表示中` : '' %></p>
   </div>
 
-  <div class="gallery-grid">
-    <% if (images && images.length > 0) { %>
-      <% images.forEach(function(img, index) { %>
-        <% if (index === 4 && typeof adTag !== 'undefined' && adTag) { %>
-          <div class="gallery-ad-banner">
-            <%- adTag %>
-          </div>
-        <% } %>
-        <div class="gallery-item">
-          <a href="/gallery/<%= img._id %>" class="gallery-image-wrapper">
-            <img src="<%= img.r2Url %>" alt="<%= tag %>に関連する画像 - <%= img.title %>" class="gallery-image" loading="lazy">
-          </a>
-          <div class="gallery-info">
-            <h3 class="gallery-title" title="<%= img.title %>"><%= img.title %></h3>
-            <% if (img.tags && img.tags.length > 0) { %>
-              <div class="gallery-tags">
-                <% img.tags.forEach(function(t) { %>
-                  <a href="/gallery/tag/<%= encodeURIComponent(t) %>" class="gallery-tag" style="text-decoration: none;">#<%= t %></a>
-                <% }); %>
-              </div>
-            <% } %>
-          </div>
-          <div class="gallery-footer" style="flex-direction: column; align-items: flex-start; gap: 4px;">
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <span class="like-count-badge">
-                ♥ <%= img.likes ? img.likes.length : 0 %>
-              </span>
-              <span style="font-size: 11px; color: #888;">
-                👀 <%= img.views || 0 %>
-              </span>
-            </div>
-            <span style="font-size: 11px; color: #888;">
-              <%= new Date(img.uploadDate).toLocaleString('ja-JP', { year: 'numeric', month: '2-digit', day: '2-digit' }) %>
-            </span>
-          </div>
-        </div>
-      <% }); %>
-    <% } else { %>
-      <div style="grid-column: 1 / -1; text-align: center; padding: 60px;">
-        <p>このタグの画像がありません。</p>
-        <a href="/gallery" style="color:#555; text-decoration:underline;">← ギャラリーに戻る</a>
-      </div>
-    <% } %>
-  </div>
+  <%- include('partials/gallery-tabs', { galleryType: galleryType, tabBase: '/gallery/tag/' + encodeURIComponent(tag) }) %>
+
+  <%- include('partials/gallery-thumbs', { images: images, altPrefix: '#' + tag, adTag: (typeof adTag !== 'undefined' ? adTag : null), emptyText: 'このタグの画像がありません。' }) %>
 
   <% if (totalPages > 1) { %>
     <div class="pagination">
       <% if (currentPage > 1) { %>
-        <a href="?page=<%= currentPage - 1 %>">前のページ</a>
+        <a href="?page=<%= currentPage - 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">前のページ</a>
       <% } %>
       <span class="current"><%= currentPage %> / <%= totalPages %></span>
       <% if (currentPage < totalPages) { %>
-        <a href="?page=<%= currentPage + 1 %>">次のページ</a>
+        <a href="?page=<%= currentPage + 1 %><%= galleryType === 'gif' ? '&type=gif' : '' %>">次のページ</a>
       <% } %>
     </div>
   <% } %>

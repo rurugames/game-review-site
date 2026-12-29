@@ -305,7 +305,7 @@ router.get('/', async (req, res) => {
         .limit(20)
         .allowDiskUse(true)
         .lean();
-    const latestGalleryImages = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY !== '0'
+    const latestGalleryImages = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1'
       ? []
       : await GalleryImage.find({ status: 'published' })
           .sort({ uploadDate: -1 })

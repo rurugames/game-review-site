@@ -1,0 +1,78 @@
+<%# 公開ギャラリーのサムネイル一覧（管理画面と同じ形）。クリックで原寸表示。
+    locals: images（必須）, altPrefix（任意）, adTag（任意）, emptyText（任意） %>
+<% const gvAlt = (typeof altPrefix !== 'undefined' && altPrefix) ? altPrefix : 'ギャラリー'; %>
+<% if (images && images.length > 0) { %>
+  <div class="gv-grid" id="gvGrid">
+    <% images.forEach(function(img, index) { %>
+      <% if (index === 4 && typeof adTag !== 'undefined' && adTag) { %>
+        <div class="gv-ad gallery-ad-banner"><%- adTag %></div>
+      <% } %>
+      <a class="gv-tile" href="/gallery/<%= img._id %>"
+         data-full="<%= img.r2Url %>"
+         data-title="<%= img.title || '名称未設定' %>"
+         data-likes="<%= img.likes ? img.likes.length : 0 %>"
+         data-id="<%= img._id %>">
+        <img src="<%= img.r2Url %>" alt="<%= gvAlt %> - <%= img.title %>" loading="lazy" decoding="async">
+        <span class="gv-tile-name"><%= img.title || '名称未設定' %></span>
+      </a>
+    <% }); %>
+  </div>
+
+  <div id="gvLightbox" class="gv-lightbox" hidden role="dialog" aria-modal="true" aria-label="画像の表示">
+    <button type="button" class="gv-lb-close" aria-label="閉じる">✕</button>
+    <button type="button" class="gv-lb-nav gv-lb-prev" aria-label="前の画像">‹</button>
+    <figure>
+      <img id="gvLbImg" alt="">
+      <figcaption>
+        <span id="gvLbCap"></span>
+        <a id="gvLbLink" href="#" class="gv-lb-detail">詳細・コメントを見る</a>
+      </figcaption>
+    </figure>
+    <button type="button" class="gv-lb-nav gv-lb-next" aria-label="次の画像">›</button>
+  </div>
+
+  <script>
+  (function () {
+    var tiles = Array.prototype.slice.call(document.querySelectorAll('#gvGrid .gv-tile'));
+    var lb = document.getElementById('gvLightbox');
+    var img = document.getElementById('gvLbImg');
+    var cap = document.getElementById('gvLbCap');
+    var link = document.getElementById('gvLbLink');
+    var cur = -1;
+    function showAt(i) {
+      cur = (i + tiles.length) % tiles.length;
+      var t = tiles[cur];
+      img.src = t.dataset.full;
+      img.alt = t.dataset.title;
+      cap.textContent = t.dataset.title + '（' + (cur + 1) + ' / ' + tiles.length + '）　♥ ' + t.dataset.likes;
+      link.href = '/gallery/' + t.dataset.id;
+      lb.hidden = false;
+    }
+    function closeLb() { lb.hidden = true; img.removeAttribute('src'); cur = -1; }
+    tiles.forEach(function (t, i) {
+      t.addEventListener('click', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   // 新規タブで詳細を開く操作は通常どおり
+        e.preventDefault();
+        showAt(i);
+      });
+    });
+    lb.addEventListener('click', function (e) {
+      if (e.target.closest('.gv-lb-detail')) return;
+      if (e.target.closest('.gv-lb-prev')) showAt(cur - 1);
+      else if (e.target.closest('.gv-lb-next')) showAt(cur + 1);
+      else closeLb();   // 絵・背景・✕のどこをクリックしても閉じる
+    });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'ArrowLeft') showAt(cur - 1);
+      else if (e.key === 'ArrowRight') showAt(cur + 1);
+    });
+  })();
+  </script>
+<% } else { %>
+  <div class="gv-empty">
+    <p><%= (typeof emptyText !== 'undefined' && emptyText) ? emptyText : '表示できる画像がありません。' %></p>
+    <p><a href="/gallery">← ギャラリーに戻る</a></p>
+  </div>
+<% } %>

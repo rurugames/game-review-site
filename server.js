@@ -71,8 +71,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ASSET_VERSION = String(process.env.ASSET_VERSION || packageJson.version || '1').trim();
 const DISABLE_PUBLIC_ARTICLES = process.env.EMERGENCY_DISABLE_PUBLIC_ARTICLES !== '0';
-// ギャラリーの公開停止（再開するには EMERGENCY_DISABLE_PUBLIC_GALLERY=0）。管理画面 /gallery/admin は停止中も使える
-const DISABLE_PUBLIC_GALLERY = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY !== '0';
+// ギャラリーの公開停止スイッチ（停止するには EMERGENCY_DISABLE_PUBLIC_GALLERY=1）。管理画面 /gallery/admin は停止中も使える
+const DISABLE_PUBLIC_GALLERY = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1';
 const ENABLE_TRAFFIC_MONITOR = process.env.ENABLE_TRAFFIC_MONITOR !== '0';
 const http = require('http');
 const server = http.createServer(app);
