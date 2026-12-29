@@ -71,6 +71,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ASSET_VERSION = String(process.env.ASSET_VERSION || packageJson.version || '1').trim();
 const DISABLE_PUBLIC_ARTICLES = process.env.EMERGENCY_DISABLE_PUBLIC_ARTICLES !== '0';
+// 商品レビューの非公開スイッチ（既定で非公開。再公開するには EMERGENCY_DISABLE_PUBLIC_PRODUCTS=0）。管理用の登録・編集は使える
+const DISABLE_PUBLIC_PRODUCTS = process.env.EMERGENCY_DISABLE_PUBLIC_PRODUCTS !== '0';
+// インコっちの非公開スイッチ（既定で非公開。再公開するには EMERGENCY_DISABLE_PUBLIC_INKOCCHI=0）
+const DISABLE_PUBLIC_INKOCCHI = process.env.EMERGENCY_DISABLE_PUBLIC_INKOCCHI !== '0';
 // ギャラリーの公開停止スイッチ（停止するには EMERGENCY_DISABLE_PUBLIC_GALLERY=1）。管理画面 /gallery/admin は停止中も使える
 const DISABLE_PUBLIC_GALLERY = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1';
 const ENABLE_TRAFFIC_MONITOR = process.env.ENABLE_TRAFFIC_MONITOR !== '0';
@@ -202,6 +206,8 @@ app.use(async (req, res, next) => {
   res.locals.assetVersion = ASSET_VERSION;
   res.locals.disablePublicArticles = DISABLE_PUBLIC_ARTICLES;
   res.locals.disablePublicGallery = DISABLE_PUBLIC_GALLERY;
+  res.locals.disablePublicInkocchi = DISABLE_PUBLIC_INKOCCHI;
+  res.locals.disablePublicProducts = DISABLE_PUBLIC_PRODUCTS;
   res.locals.adminDisplayNames = ADMIN_DISPLAY_NAMES;
   res.locals.isAdmin = !!(req.user && isAdminEmail(req.user.email));
   if (req.user) {
@@ -271,7 +277,7 @@ app.use(async (req, res, next) => {
   res.locals.canonicalUrl = siteUrl ? `${siteUrl}${req.path}` : req.path;
 
   // Default meta (can be overridden per render)
-  res.locals.metaDescription = 'R18Hubは成人向け同人PCゲームのレビュー/攻略/ランキングをまとめて探せるサイトです。';
+  res.locals.metaDescription = 'R18Hubは成人向け同人ゲームのプレイ動画・FANZA無料動画・ギャラリー・ランキングをまとめて楽しめるサイトです。';
   res.locals.ogType = 'website';
   // siteicon.png は SVG へ転送されて SNS のカードに出ないので、カード用の PNG を使う
   res.locals.ogImage = siteUrl ? `${siteUrl}/images/og-card.png` : '/images/og-card.png';
@@ -292,6 +298,8 @@ app.use(async (req, res, next) => {
     p === '/videos/fc2' ||
     (DISABLE_PUBLIC_ARTICLES && p === '/articles') ||
     (DISABLE_PUBLIC_GALLERY && p.startsWith('/gallery')) ||
+    (DISABLE_PUBLIC_INKOCCHI && p.startsWith('/inkocchi')) ||
+    (DISABLE_PUBLIC_PRODUCTS && p.startsWith('/products')) ||
     /^\/articles\/.+\/edit$/.test(p) ||
     p === '/articles/new';
   res.locals.metaRobots = isNoindex ? 'noindex,nofollow' : 'index,follow';
@@ -324,6 +332,8 @@ app.get('/robots.txt', (req, res) => {
     'Disallow: /videos/fc2',
     ...(DISABLE_PUBLIC_ARTICLES ? ['Disallow: /articles'] : []),
     ...(DISABLE_PUBLIC_GALLERY ? ['Disallow: /gallery'] : []),
+    ...(DISABLE_PUBLIC_INKOCCHI ? ['Disallow: /inkocchi'] : []),
+    ...(DISABLE_PUBLIC_PRODUCTS ? ['Disallow: /products'] : []),
     'Allow: /',
     siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml` : null,
     '',
@@ -437,8 +447,48 @@ app.use('/gallery', (req, res, next) => {
 </html>`);
 });
 app.use('/gallery', require('./routes/gallery'));
+app.use('/inkocchi', (req, res, next) => {
+  if (!DISABLE_PUBLIC_INKOCCHI) return next();
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  return res.status(410).type('text/html; charset=utf-8').send(`<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>インコっちは公開を終了しました</title>
+  </head>
+  <body style="font-family:sans-serif;background:#0e0f12;color:#e9e8e4;display:grid;place-items:center;min-height:100vh;margin:0;">
+    <main style="text-align:center;padding:1.5rem;">
+      <h1 style="font-size:1.4rem;">インコっちは非公開になりました</h1>
+      <p><a href="/" style="color:#b9afff;">トップへ戻る</a></p>
+    </main>
+  </body>
+</html>`);
+});
 app.use('/inkocchi', require('./routes/inkocchi'));
 app.use('/koma', require('./routes/koma'));
+app.use('/products', (req, res, next) => {
+  // 管理者の登録・編集・削除（/new, /:id/edit, POST/PUT/DELETE）は止めない。閲覧ページ（一覧・詳細）だけ止める
+  const adminUse = req.method !== 'GET' || req.path === '/new' || /\/edit$/.test(req.path);
+  if (!DISABLE_PUBLIC_PRODUCTS || adminUse) return next();
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  return res.status(410).type('text/html; charset=utf-8').send(`<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>商品レビューは非公開になりました</title>
+  </head>
+  <body style="font-family:sans-serif;background:#0e0f12;color:#e9e8e4;display:grid;place-items:center;min-height:100vh;margin:0;">
+    <main style="text-align:center;padding:1.5rem;">
+      <h1 style="font-size:1.4rem;">商品レビューは非公開になりました</h1>
+      <p><a href="/" style="color:#b9afff;">トップへ戻る</a></p>
+    </main>
+  </body>
+</html>`);
+});
 app.use('/products', require('./routes/products'));
 app.use('/free-videos', require('./routes/free-videos'));
 

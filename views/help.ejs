@@ -3,17 +3,19 @@
     <div class="help-hero-inner container">
       <div class="help-hero-left">
         <h1>R18Hub へようこそ</h1>
-        <p class="lead">同人・成人向け作品のレビューと FANZA 無料動画をまとめて楽しめるサイトです。気になる作品を素早く探して、購入判断の参考にしてください。</p>
-        <% if (disablePublicGallery) { %><a href="/products" class="btn-primary">商品レビューを見る</a><% } else { %><a href="/gallery" class="btn-primary">ギャラリーを見る</a><% } %>
+        <p class="lead">R18同人ゲームのプレイ動画と FANZA 無料動画をまとめて楽しめるサイトです。気になる作品を素早く探してください。</p>
+        <% if (disablePublicGallery) { %><a href="/free-videos" class="btn-primary">無料動画を見る</a><% } else { %><a href="/gallery" class="btn-primary">ギャラリーを見る</a><% } %>
       </div>
       <div class="help-hero-right">
+        <% if (!disablePublicProducts) { %>
         <div class="hero-card">
           <h3>商品レビュー</h3>
           <p>FANZA同人・DLsite などの作品レビューをジャンル別に掲載。サムネイル付きカードで一覧できます。</p>
         </div>
+        <% } %>
         <div class="hero-card">
           <h3>FANZA無料動画</h3>
-          <p>FANZA の無料視聴動画を厳選してまとめています。出演者・タグで好みの作品を探せます。</p>
+          <p>FANZA の人気動画を毎日自動で追加しています。出演者・タグで好みの作品を探せます。</p>
         </div>
       </div>
     </div>
@@ -23,12 +25,14 @@
     <div class="features-grid">
       <div class="feature">
         <h4>ギャラリー</h4>
-        <p>作品画像を一覧・詳細表示できます。ジャンルや作品タイトルで絞り込んで閲覧できます。</p>
+        <p>画像とGIFを一覧で表示し、クリックで大きく見られます。いいねや並び替え、フォルダ・キーワードでの絞り込みもできます。</p>
       </div>
+      <% if (!disablePublicProducts) { %>
       <div class="feature">
         <h4>商品レビュー</h4>
         <p>FANZA同人・同人ゲーム・PCゲーム・成年コミック・DLsite など各ジャンルのレビューを掲載しています。各レビューの購入リンクから直接作品ページへ移動できます。</p>
       </div>
+      <% } %>
       <div class="feature">
         <h4>FANZA無料動画</h4>
         <p>FANZAで無料公開されている動画をまとめています。出演者・メーカー・タグから好みの動画を探し、そのまま FANZA で視聴できます。</p>

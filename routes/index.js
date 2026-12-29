@@ -17,6 +17,8 @@ const Review = require('../models/Review');
 const AdTag = require('../models/AdTag');
 const GalleryImage = require('../models/GalleryImage');
 const Product = require('../models/Product');
+// 商品レビューの公開停止（server.js と同じ判定）
+const productsDisabled = process.env.EMERGENCY_DISABLE_PUBLIC_PRODUCTS !== '0';
 const { isAdminEmail } = require('../lib/admin');
 
 
@@ -385,7 +387,7 @@ router.get('/', async (req, res) => {
 
     let latestProducts = [];
     try {
-      latestProducts = await Product.find({ status: 'published' })
+      if (!productsDisabled) latestProducts = await Product.find({ status: 'published' })
         .sort({ createdAt: -1 })
         .limit(4)
         .lean();
@@ -688,7 +690,7 @@ router.get('/search', async (req, res) => {
       const pQuery = { status: 'published' };
       if (re) pQuery.$or = [{ title: re }, { body: re }, { genre: re }];
       if (genre) pQuery.genre = genre;
-      products = await Product.find(pQuery).sort({ createdAt: -1 }).limit(50).lean();
+      if (!productsDisabled) products = await Product.find(pQuery).sort({ createdAt: -1 }).limit(50).lean();
       if (!genre) {
         const fQuery = { status: 'published' };
         if (re) fQuery.$or = [{ title: re }, { description: re }, { maker: re }, { series: re }, { tags: re }, { actress: re }];
@@ -699,7 +701,7 @@ router.get('/search', async (req, res) => {
     // 提供するジャンル一覧（フィルタUI用）
     let genres = [];
     try {
-      genres = await Product.distinct('genre', { status: 'published' });
+      genres = productsDisabled ? [] : await Product.distinct('genre', { status: 'published' });
       genres = genres.filter(Boolean).sort();
     } catch (e) {
       console.error('ジャンル取得エラー:', e);

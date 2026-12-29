@@ -161,8 +161,8 @@ router.get('/', async (req, res) => {
   }
 
   res.render('videos/index', {
-    title: '動画',
-    metaDescription: 'YouTubeの新着動画・おすすめ動画を表示します。',
+    title: 'R18同人ゲームプレイ動画',
+    metaDescription: 'R18同人ゲームのプレイ動画（YouTube）の新着・おすすめを表示します。',
     latestVideos,
     recommendedVideos,
     youtubeChannelId,
