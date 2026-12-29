@@ -10,7 +10,14 @@
     </div>
   </div>
 
+  <nav class="gv-tabs gallery-admin-tabs" aria-label="表示する種類">
+    <% [['', 'すべて', typeCounts.all], ['image', '画像', typeCounts.image], ['gif', 'GIF', typeCounts.gif]].forEach(function(t) { %>
+      <a href="/gallery/admin<%= t[0] ? '?type=' + t[0] : '' %>" class="gv-tab<%= adminType === t[0] ? ' is-active' : '' %>" <%- adminType === t[0] ? 'aria-current="page"' : '' %>><%= t[1] %>（<%= t[2] %>）</a>
+    <% }); %>
+  </nav>
+
   <form method="get" action="/gallery/admin" class="gallery-admin-filter">
+    <% if (adminType) { %><input type="hidden" name="type" value="<%= adminType %>"><% } %>
     <label for="folderSel">フォルダ</label>
     <select id="folderSel" name="folder" onchange="this.form.submit()">
       <option value="">すべて</option>
@@ -57,7 +64,7 @@
 
     <% if (totalPages > 1) { %>
       <nav class="gallery-admin-pager" aria-label="ページ送り">
-        <% const q = (folder ? '&folder=' + encodeURIComponent(folder) : '') + (status ? '&status=' + status : ''); %>
+        <% const q = (folder ? '&folder=' + encodeURIComponent(folder) : '') + (status ? '&status=' + status : '') + (adminType ? '&type=' + adminType : ''); %>
         <% if (page > 1) { %><a href="/gallery/admin?page=<%= page - 1 %><%= q %>">前へ</a><% } %>
         <span><%= page %> / <%= totalPages %></span>
         <% if (page < totalPages) { %><a href="/gallery/admin?page=<%= page + 1 %><%= q %>">次へ</a><% } %>

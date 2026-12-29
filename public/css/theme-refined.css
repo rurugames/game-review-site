@@ -591,3 +591,5 @@ body .content-body article[style*="99,102,241"] {
 .gv-rank-1 { background: #c9a227; border-color: #c9a227; color: #16130a; }
 .gv-rank-2 { background: #a9adb5; border-color: #a9adb5; color: #14161a; }
 .gv-rank-3 { background: #b0703c; border-color: #b0703c; color: #fff; }
+.gallery-admin-tabs { margin-bottom: 1rem; }
+.gallery-admin-tabs a { text-decoration: none; }

@@ -189,14 +189,19 @@ function escapeRegex(str) {
 // --- ギャラリー管理ページ（管理者のみ）---
 router.get('/admin', ensureAdmin, async (req, res) => {
   try {
-    const PER_PAGE = 96;
+    // タブ：すべて／画像／GIF（GIF は重いので1ページの枚数を減らす）
+    const adminType = ['image', 'gif'].includes(req.query.type) ? req.query.type : '';
+    const PER_PAGE = adminType === 'gif' ? 30 : 96;
     const folder = String(req.query.folder || '').trim();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const status = ['published', 'draft'].includes(req.query.status) ? req.query.status : '';
-    const filter = folder ? { r2Key: new RegExp('^' + escapeRegex(folder) + '/') } : {};
-    if (status) filter.status = status;
+    const and = [];
+    if (folder) and.push({ r2Key: new RegExp('^' + escapeRegex(folder) + '/') });
+    if (adminType) and.push(typeCond(adminType));
+    if (status) and.push({ status });
+    const filter = and.length ? { $and: and } : {};
 
-    const [total, images, folderRows, recentCommentsCount, hiddenCount] = await Promise.all([
+    const [total, images, folderRows, recentCommentsCount, hiddenCount, gifCount, allCount] = await Promise.all([
       GalleryImage.countDocuments(filter),
       GalleryImage.find(filter)
         .sort({ uploadDate: -1, _id: -1 })
@@ -213,12 +218,16 @@ router.get('/admin', ensureAdmin, async (req, res) => {
         createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }
       }),
       GalleryImage.countDocuments({ status: 'draft' }),
+      GalleryImage.countDocuments(typeCond('gif')),
+      GalleryImage.estimatedDocumentCount(),
     ]);
     const folders = folderRows.map((r) => ({ name: r._id, count: r.count }));
     const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
     res.render('admin/gallery', {
       title: 'ギャラリー管理', images, recentCommentsCount,
-      folders, folder, status, hiddenCount, page, totalPages, total, perPage: PER_PAGE,
+      folders, folder, status, hiddenCount, adminType,
+      typeCounts: { all: allCount, gif: gifCount, image: allCount - gifCount },
+      page, totalPages, total, perPage: PER_PAGE,
     });
   } catch (err) {
     console.error('gallery admin error:', err);

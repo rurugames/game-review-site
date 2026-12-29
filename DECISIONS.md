@@ -576,3 +576,6 @@
 - リンクは API が返す `affiliateURL` をそのまま使う。API に説明文・再生回数が無いため、説明は「メーカー／出演／シリーズ／ジャンル」から組み立て、再生回数は入れない。サムネイルは API の画像URL。
 - 重複防止：`FreeVideo.contentId`（DMM の content_id、unique sparse）と、同じタイトルの既存（手動登録分）で判定。
 - 定期実行：`.github/workflows/auto-add-free-videos.yml`（毎日 日本時間 06:23、手動実行も可）。GitHub の secrets に `MONGODB_URI`・`DMM_API_ID`・`DMM_AFFILIATE_ID`（任意で `AUTO_FREE_VIDEO_LIMIT`）が必要。未設定なら何もせず終了する。
+
+## 2026-12-29 ギャラリー管理に「すべて／画像／GIF」のタブを追加
+- `/gallery/admin?type=image|gif`。タブに件数を表示。フォルダ・表示状態の絞り込み、ページ送りでも種類を保つ。GIF は重いので1ページ30件（画像・すべては96件）。
