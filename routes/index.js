@@ -310,14 +310,15 @@ router.get('/', async (req, res) => {
     const latestGalleryImages = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1'
       ? []
       : await GalleryImage.find({ status: 'published' })
-          .sort({ uploadDate: -1 })
-          .limit(5);
-    // いいねランキング（画像／GIF のTOP10。公開中で、いいねが1件以上のものだけ）
+          .sort({ uploadDate: -1, _id: -1 })
+          .limit(16)
+          .select('title r2Url r2Key')
+          .lean();
+    // いいねランキング（画像／GIF のTOP10。いいね数が多い順、同数は閲覧数順。まだ誰もいいねしていない間も、閲覧数順で表示する）
     const galleryDisabled = process.env.EMERGENCY_DISABLE_PUBLIC_GALLERY === '1';
     const likeRanking = async (isGif) => galleryDisabled ? [] : GalleryImage.aggregate([
       { $match: { status: 'published', r2Key: isGif ? { $regex: /\.gif$/i } : { $not: /\.gif$/i } } },
       { $addFields: { likeCount: { $size: { $ifNull: ['$likes', []] } } } },
-      { $match: { likeCount: { $gte: 1 } } },
       { $sort: { likeCount: -1, views: -1, uploadDate: -1, _id: -1 } },
       { $limit: 10 },
       { $project: { title: 1, r2Url: 1, r2Key: 1, likes: 1, views: 1 } },

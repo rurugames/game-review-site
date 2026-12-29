@@ -4,7 +4,7 @@
 <% const gvEvery = (typeof adEvery !== 'undefined' && adEvery > 0) ? adEvery : 30; %>
 <% const gvAlt = (typeof altPrefix !== 'undefined' && altPrefix) ? altPrefix : 'ギャラリー'; %>
 <% if (images && images.length > 0) { %>
-  <div class="gv-grid<%= (typeof galleryType !== 'undefined' && galleryType === 'gif') ? ' is-large' : '' %>" id="gvGrid<%= gvU %>">
+  <div class="gv-grid<%= (typeof galleryType !== 'undefined' && galleryType === 'gif') ? ' is-large' : '' %><%= (typeof gridClass !== 'undefined' && gridClass) ? ' ' + gridClass : '' %>" id="gvGrid<%= gvU %>">
     <% images.forEach(function(img, index) { %>
       <a class="gv-tile" href="/gallery/<%= img._id %>"
          data-full="<%= img.r2Url %>"

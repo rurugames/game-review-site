@@ -50,12 +50,13 @@
   <% } %>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/images/siteicon.svg">
   <link rel="apple-touch-icon" href="/images/siteicon.svg">
   <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/theme-refined.css?v=<%= assetVersion %>">
   <link rel="stylesheet" href="/css/layout-modern.css?v=<%= assetVersion %>">
+  <% if (typeof isHome !== 'undefined' && isHome) { %><link rel="stylesheet" href="/css/home.css?v=<%= assetVersion %>"><% } %>
   <% if (_siteUrl) { %>
     <script type="application/ld+json"><%- JSON.stringify({
       '@context': 'https://schema.org',
@@ -159,21 +160,31 @@
       </header>
 
       <% if (typeof isHome !== 'undefined' && isHome) { %>
-      <section class="home-hero">
-        <div class="home-hero-inner">
-          <h1>R18同人ゲームの、<br>プレイ動画と無料動画。</h1>
-          <p>R18同人ゲームのプレイ動画、FANZA無料動画<%= disablePublicGallery ? '' : '、ほぼ毎日更新のギャラリー' %>、週間ランキングをひとつにまとめました。</p>
-          <form action="/search" method="get" class="hero-search">
-            <input type="search" name="q" placeholder="ゲームタイトル、サークル名、キーワードで検索" aria-label="検索">
-            <button type="submit">検索</button>
-          </form>
-          <div class="hero-chips">
-            <% if (!disablePublicProducts) { %><a href="/products">商品レビュー</a><% } %>
-            <a href="/free-videos">無料動画</a>
-            <% if (!disablePublicGallery) { %><a href="/gallery">ギャラリー</a><% } %>
-            <a href="/videos">R18同人ゲームプレイ動画</a>
-            <a href="/updates">お知らせ</a>
+      <% const heroImgs = (!disablePublicGallery && typeof latestGalleryImages !== 'undefined' && latestGalleryImages && latestGalleryImages.length >= 6) ? latestGalleryImages.slice(0, 6) : []; %>
+      <section class="home-hero<%= heroImgs.length ? '' : ' hh-solo' %>">
+        <div class="hh-inner">
+          <div class="hh-copy">
+            <h1>R18同人ゲームの、<br>プレイ動画と<br>無料動画。</h1>
+            <p>R18同人ゲームのプレイ動画、FANZA無料動画<%= disablePublicGallery ? '' : '、ほぼ毎日更新のギャラリー' %>、週間ランキングをひとつにまとめました。</p>
+            <form action="/search" method="get" class="hero-search">
+              <input type="search" name="q" placeholder="ゲームタイトル、サークル名、キーワードで検索" aria-label="検索">
+              <button type="submit">検索</button>
+            </form>
+            <div class="hero-chips">
+              <% if (!disablePublicProducts) { %><a href="/products">商品レビュー</a><% } %>
+              <a href="/free-videos">無料動画</a>
+              <% if (!disablePublicGallery) { %><a href="/gallery">ギャラリー</a><% } %>
+              <a href="/videos">R18同人ゲームプレイ動画</a>
+              <a href="/updates">お知らせ</a>
+            </div>
           </div>
+          <% if (heroImgs.length) { %>
+          <div class="hh-mosaic" aria-label="新着ギャラリー">
+            <% heroImgs.forEach(function(img, i) { %>
+              <a href="/gallery" class="hh-t<%= i + 1 %>" tabindex="-1" aria-label="ギャラリーを見る"><img src="<%= img.r2Url %>" alt="" <%= i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' %> decoding="async"></a>
+            <% }) %>
+          </div>
+          <% } %>
         </div>
       </section>
       <% } %>

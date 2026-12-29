@@ -1,4 +1,79 @@
-<div class="panel" data-ranking-provider="dlsite-blogparts">
+<%# ホーム：画像を主役にした編集的な構成。上から 新着ギャラリー → いいねランキング(画像/GIF) → 無料動画 → プレイ動画 → DLsite週間ランキング %>
+<% const hpGallery = !disablePublicGallery; %>
+
+<% if (hpGallery && typeof latestGalleryImages !== 'undefined' && latestGalleryImages && latestGalleryImages.length > 6) { %>
+<section class="hp-sec" aria-labelledby="hp-fresh">
+  <div class="hp-head">
+    <h2 id="hp-fresh">新着ギャラリー<small>ほぼ毎日更新</small></h2>
+    <a href="/gallery">すべて見る</a>
+  </div>
+  <div class="hp-fresh">
+    <% latestGalleryImages.slice(6).forEach(function(img) { %>
+      <a href="/gallery"><img src="<%= img.r2Url %>" alt="<%= img.title || '新着ギャラリー' %>" loading="lazy" decoding="async"></a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<% [['image', '画像のいいねランキング', typeof imageLikeRanking !== 'undefined' ? imageLikeRanking : []],
+    ['gif', 'GIFのいいねランキング', typeof gifLikeRanking !== 'undefined' ? gifLikeRanking : []]].forEach(function(r) { %>
+  <% if (hpGallery && r[2] && r[2].length > 0) { %>
+  <section class="hp-sec" aria-labelledby="hp-rank-<%= r[0] %>">
+    <div class="hp-head">
+      <h2 id="hp-rank-<%= r[0] %>"><%= r[1] %> TOP10<small>いいね順・同数は閲覧数順</small></h2>
+      <a href="/gallery?sort=likes<%= r[0] === 'gif' ? '&type=gif' : '' %>">ギャラリーで見る</a>
+    </div>
+    <%- include('partials/gallery-thumbs', { images: r[2], uid: 'rank-' + r[0], rank: true, gridClass: 'gv-strip', altPrefix: r[1], adTag: null }) %>
+  </section>
+  <% } %>
+<% }); %>
+
+<% if (typeof latestFreeVideos !== 'undefined' && latestFreeVideos && latestFreeVideos.length > 0) { %>
+<section class="hp-sec" aria-labelledby="hp-free">
+  <div class="hp-head">
+    <h2 id="hp-free">FANZA無料動画<small>毎日自動で追加</small></h2>
+    <a href="/free-videos">一覧を見る</a>
+  </div>
+  <div class="hp-bento">
+    <% latestFreeVideos.slice(0, 5).forEach(function(v) { %>
+      <% const _thumb = v.imageUrl || getFreeVideoThumbnail(v.affiliateLink); %>
+      <a class="hp-card" href="/free-videos/<%= v._id %>">
+        <% if (_thumb) { %><img src="<%= _thumb %>" alt="" loading="lazy" decoding="async"><% } %>
+        <span class="hp-card-body">
+          <span class="hp-card-title"><%= v.title %></span>
+          <% if (v.actress && v.actress.length > 0) { %><span class="hp-card-sub"><%= v.actress.slice(0, 3).join(' / ') %></span><% } %>
+        </span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (typeof latestVideos !== 'undefined' && latestVideos && latestVideos.length > 0) { %>
+<section class="hp-sec" aria-labelledby="hp-play">
+  <div class="hp-head">
+    <h2 id="hp-play">R18同人ゲームプレイ動画<small>YouTube ruruGamesJP</small></h2>
+    <a href="/videos">もっと見る</a>
+  </div>
+  <div class="hp-play">
+    <% latestVideos.slice(0, 3).forEach(function(v, i) { %>
+      <a class="hp-play-item<%= i === 0 ? ' is-main' : '' %>" href="<%= v.url %>" target="_blank" rel="noopener">
+        <% if (v.thumbnailUrl) { %><span class="hp-play-thumb"><img src="<%= v.thumbnailUrl %>" alt="" loading="lazy" decoding="async"></span><% } %>
+        <span class="hp-play-text">
+          <span class="hp-play-title"><%= v.title %></span>
+          <span class="hp-play-date"><%= v.publishedAtJp || '' %></span>
+        </span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="hp-sec" aria-labelledby="hp-dl">
+  <div class="hp-head">
+    <h2 id="hp-dl">DLsite 週間ランキング<small>R18</small></h2>
+  </div>
+  <div class="panel" data-ranking-provider="dlsite-blogparts">
   <div class="panel-body dlsite-ranking-widgets">
     <div class="dlsite-ranking-widget">
       <script type="text/javascript">blogparts={"base":"https://www.dlsite.com/","type":"ranking","site":"maniax","query":{"period":"week"},"title":"同人ゲームランキング(R18)","display":"horizontal","detail":"1","column":"v","image":"large","count":"5","wrapper":"1","autorotate":true,"aid":"r18Hub"}</script><script type="text/javascript" src="https://www.dlsite.com/js/blogparts.js" charset="UTF-8"></script>
@@ -11,276 +86,4 @@
     </div>
   </div>
 </div>
-
-<% if (typeof latestProducts !== 'undefined' && latestProducts && latestProducts.length > 0) { %>
-<section class="articles-section page-section">
-  <div class="page-header" style="justify-content:space-between;display:flex;align-items:center;">
-    <h2 class="section-title">商品レビュー</h2>
-    <a href="/products" class="btn-more">一覧へ</a>
-  </div>
-  <div class="panel">
-    <div class="panel-body">
-      <div class="articles-grid">
-        <% latestProducts.forEach(p => { %>
-          <article class="article-card">
-            <% if (p.imageUrl) { %>
-              <div class="article-image">
-                <a href="<%= p.affiliateLink %>" target="_blank" rel="noopener sponsored" style="display:block;">
-                  <img src="<%= p.imageUrl %>" alt="<%= p.title %>" loading="lazy">
-                </a>
-              </div>
-            <% } %>
-            <div class="article-content">
-              <div class="article-meta">
-                <span class="genre"><%= getProductGenre(p.affiliateLink) %></span>
-                <% if (p.rating) { %>
-                  <% const _pn = Math.min(5, Math.max(0, Math.round(p.rating))); %>
-                  <span class="rating"><%= '★'.repeat(_pn) + '☆'.repeat(5 - _pn) %> <%= p.rating.toFixed(1) %></span>
-                <% } %>
-              </div>
-              <h2><%= p.title %></h2>
-              <div class="article-footer">
-                <span class="date"><%= new Date(p.createdAt).toLocaleDateString('ja-JP') %></span>
-              </div>
-              <a href="/products/<%= p._id %>" class="btn-read-more">レビューを読む</a>
-            </div>
-          </article>
-        <% }) %>
-      </div>
-    </div>
-  </div>
 </section>
-<% } %>
-
-<% if (typeof latestFreeVideos !== 'undefined' && latestFreeVideos && latestFreeVideos.length > 0) { %>
-<section class="articles-section page-section">
-  <div class="page-header" style="justify-content:space-between;display:flex;align-items:center;">
-    <h2 class="section-title">&#9654; FANZA無料動画</h2>
-    <a href="/free-videos" class="btn-more">一覧へ</a>
-  </div>
-  <div class="panel">
-    <div class="panel-body">
-      <div class="articles-grid">
-        <% latestFreeVideos.forEach(v => { %>
-          <% const _fvThumb = v.imageUrl || getFreeVideoThumbnail(v.affiliateLink); %>
-          <article class="article-card">
-            <% if (_fvThumb) { %>
-              <div class="article-image">
-                <a href="/free-videos/<%= v._id %>" style="display:block;">
-                  <img src="<%= _fvThumb %>" alt="<%= v.title %>" loading="lazy">
-                </a>
-              </div>
-            <% } %>
-            <div class="article-content">
-              <div class="article-meta">
-                <span class="genre" style="background:#e53935;color:#fff;">FANZA無料動画</span>
-                <% if (v.viewCount) { %>
-                  <span style="font-size:0.75rem;color:#888;">&#9654; <%= v.viewCount.toLocaleString() %>回</span>
-                <% } %>
-              </div>
-              <h2><a href="/free-videos/<%= v._id %>"><%= v.title %></a></h2>
-              <% if (v.actress && v.actress.length > 0) { %>
-                <div style="font-size:0.8rem;color:#aaa;margin-bottom:0.25rem;"><%= v.actress.join(' / ') %></div>
-              <% } %>
-              <a href="<%= v.affiliateLink %>" target="_blank" rel="noopener sponsored" class="btn-read-more" style="background:#e53935;">無料で視聴する</a>
-            </div>
-          </article>
-        <% }) %>
-      </div>
-    </div>
-  </div>
-</section>
-<% } %>
-
-<% if (!disablePublicGallery && typeof latestGalleryImages !== 'undefined' && latestGalleryImages && latestGalleryImages.length > 0) { %>
-<section class="gallery-section page-section">
-  <div class="page-header" style="justify-content: space-between; display: flex; align-items: center;">
-    <h2 class="section-title">新着ギャラリー画像 <small style="font-size:0.7em;font-weight:400;color:var(--text-muted,#8b8f9a);">ほぼ毎日更新</small></h2>
-    <a href="/gallery" class="btn-more">ギャラリーへ</a>
-  </div>
-  <div class="panel">
-    <div class="panel-body" style="display: flex; gap: 8px; overflow-x: auto; padding: 12px;">
-      <% latestGalleryImages.forEach(img => { %>
-        <a href="/gallery" style="flex: 0 0 calc(20% - 7px); min-width: 120px; aspect-ratio: 1; display: block; overflow: hidden; border-radius: 4px;">
-          <img src="<%= img.r2Url %>" alt="<%= img.title %>" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
-        </a>
-      <% }) %>
-    </div>
-  </div>
-</section>
-<% } %>
-
-<% [['image', '画像のいいねランキング TOP10', typeof imageLikeRanking !== 'undefined' ? imageLikeRanking : []],
-    ['gif', 'GIFのいいねランキング TOP10', typeof gifLikeRanking !== 'undefined' ? gifLikeRanking : []]].forEach(function(r) { %>
-  <% if (!disablePublicGallery && r[2] && r[2].length > 0) { %>
-  <section class="gallery-section page-section">
-    <div class="page-header" style="justify-content: space-between; display: flex; align-items: center;">
-      <h2 class="section-title"><%= r[1] %></h2>
-      <a href="/gallery?sort=likes<%= r[0] === 'gif' ? '&type=gif' : '' %>" class="btn-more">ギャラリーへ</a>
-    </div>
-    <%- include('partials/gallery-thumbs', { images: r[2], uid: 'rank-' + r[0], rank: true, altPrefix: r[1], adTag: null }) %>
-  </section>
-  <% } %>
-<% }); %>
-
-<% 
-  // JST基準で「今月」を作る
-  const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-  const _jst = new Date(Date.now() + JST_OFFSET_MS);
-  const _y = _jst.getUTCFullYear();
-  const _m = _jst.getUTCMonth() + 1;
-%>
-
-
-<% if (!disablePublicArticles) { %>
-  <section class="articles-section page-section">
-    <div class="page-header">
-      <h2 class="section-title">最新記事</h2>
-      <p class="section-lead">レビュー・記事をパネル形式で一覧表示します。気になる記事をクリックして詳細を確認してください。</p>
-    </div>
-
-    <div class="panel">
-      <div class="panel-body">
-        <div class="articles-grid">
-          <% if (articles.length > 0) { %>
-            <% articles.forEach((article, index) => { %>
-              <% if (index === 4 && typeof adTag !== 'undefined' && adTag) { %>
-                <article class="gallery-ad-banner">
-                  <%- adTag %>
-                </article>
-              <% } %>
-              <article class="article-card">
-                <% if (article.imageUrl) { %>
-                  <div class="article-image">
-                    <img src="<%= article.imageUrl %>" alt="<%= article.gameTitle %>">
-                  </div>
-                <% } %>
-                <div class="article-content">
-                  <div class="article-meta">
-                    <span class="genre"><%= article.genre || 'ゲーム' %></span>
-                    <% if (article.rating) { %>
-                      <span class="rating"><%= '★'.repeat(article.rating) + '☆'.repeat(10 - article.rating) %></span>
-                    <% } %>
-                  </div>
-                  <h2><%= article.title %></h2>
-                  <h3 class="game-title"><%= article.gameTitle %></h3>
-                  <p class="description"><%= article.description.substring(0, 150) %>...</p>
-                  <% if (article.tags && article.tags.length > 0) { %>
-                    <div class="article-tags">
-                      <% article.tags.slice(0, 3).forEach(tag => { %>
-                        <span class="tag-small">#<%= tag %></span>
-                      <% }); %>
-                    </div>
-                  <% } %>
-                  <div class="article-footer">
-                    <div class="author-info">
-                      <img src="<%= article.author.image %>" alt="<%= (adminDisplayNames && adminDisplayNames[article.author.email]) ? adminDisplayNames[article.author.email] : article.author.displayName %>" class="author-avatar">
-                      <span><%= (adminDisplayNames && adminDisplayNames[article.author.email]) ? adminDisplayNames[article.author.email] : article.author.displayName %></span>
-                    </div>
-                    <span class="date"><%= new Date(article.createdAt).toLocaleDateString('ja-JP') %></span>
-                  </div>
-                  <a href="/articles/<%= article._id %>" class="btn-read-more">続きを読む</a>
-                </div>
-              </article>
-            <% }); %>
-          <% } else { %>
-            <div class="no-articles">
-              <p>まだ記事がありません。</p>
-              <% if (user) { %>
-                <a href="/articles/new" class="btn-primary">最初の記事を作成する</a>
-              <% } else { %>
-                <a href="/auth/google" class="btn-primary">ログインして記事を作成</a>
-              <% } %>
-            </div>
-          <% } %>
-        </div>
-      </div>
-    </div>
-  </section>
-<% } %>
-
-<% if (latestVideos && latestVideos.length > 0) { %>
-<section class="articles-section page-section">
-  <div class="page-header">
-    <h2 class="section-title">新着動画</h2>
-    <p class="section-lead">YouTubeの最新アップロード</p>
-  </div>
-
-  <div class="panel">
-    <div class="panel-body">
-      <div class="articles-grid">
-        <% latestVideos.slice(0, 5).forEach(v => { %>
-          <article class="article-card">
-            <% if (v.thumbnailUrl) { %>
-              <div class="article-image">
-                <img src="<%= v.thumbnailUrl %>" alt="<%= v.title %>" loading="lazy">
-              </div>
-            <% } %>
-            <div class="article-content">
-              <div class="article-meta">
-                <span class="genre">YouTube</span>
-              </div>
-              <h2><%= v.title %></h2>
-              <% if (v.shortDescription) { %>
-                <p class="description"><%= v.shortDescription %></p>
-              <% } %>
-              <div class="article-footer">
-                <span class="date"><%= v.publishedAtJp || '' %></span>
-              </div>
-              <a href="<%= v.url %>" target="_blank" rel="noopener" class="btn-read-more">YouTubeで見る</a>
-            </div>
-          </article>
-        <% }); %>
-      </div>
-    </div>
-  </div>
-</section>
-<% } %>
-
-<% if (recommendedVideos && recommendedVideos.length > 0) { %>
-<section class="articles-section page-section">
-  <div class="page-header">
-    <h2 class="section-title">おすすめ動画</h2>
-    <p class="section-lead">ピックアップ</p>
-  </div>
-
-  <div class="panel">
-    <div class="panel-body">
-      <div class="articles-grid">
-        <% recommendedVideos.slice(0, 5).forEach(v => { %>
-          <article class="article-card">
-            <% if (v.thumbnailUrl) { %>
-              <div class="article-image">
-                <img src="<%= v.thumbnailUrl %>" alt="<%= v.title %>" loading="lazy">
-              </div>
-            <% } %>
-            <div class="article-content">
-              <div class="article-meta">
-                <span class="genre">YouTube</span>
-              </div>
-              <h2><%= v.title %></h2>
-              <% if (v.shortDescription) { %>
-                <p class="description"><%= v.shortDescription %></p>
-              <% } %>
-              <div class="article-footer">
-                <span class="date"><%= v.publishedAtJp || '' %></span>
-              </div>
-              <a href="<%= v.url %>" target="_blank" rel="noopener" class="btn-read-more">YouTubeで見る</a>
-            </div>
-          </article>
-        <% }); %>
-      </div>
-    </div>
-  </div>
-
-  <% if (youtubeChannelId) { %>
-    <div style="margin-top: 0.5rem;">
-      <a class="btn-secondary" href="https://www.youtube.com/channel/<%= youtubeChannelId %>" target="_blank" rel="noopener">チャンネルを見る</a>
-    </div>
-  <% } %>
-</section>
-<% } %>
-
-<!-- content wrapper is provided by layout.ejs -->
-
-

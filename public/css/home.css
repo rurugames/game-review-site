@@ -1,0 +1,198 @@
+/* ホーム専用のスタイル（トップページだけで読み込む）
+   方針：画像が主役。UIは静かに、見出しだけ太い書体で個性を出す。 */
+
+:root {
+  --display: 'Dela Gothic One', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  --gold: #e7c14a;
+  --silver: #cfd3db;
+  --bronze: #d58d58;
+}
+
+/* ---------- ヒーロー ---------- */
+.home-hero {
+  text-align: left;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem clamp(2.5rem, 5vw, 4rem);
+  background:
+    radial-gradient(ellipse 45% 70% at 88% 25%, rgba(111, 95, 230, 0.22), transparent 70%),
+    var(--bg);
+}
+.hh-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+.hh-solo .hh-inner { grid-template-columns: minmax(0, 1fr); max-width: 760px; text-align: center; }
+.home-hero h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.3vw, 2.7rem);
+  line-height: 1.32;
+  text-wrap: balance;
+  letter-spacing: 0;
+}
+.home-hero p { max-width: 32em; margin-top: 1.1rem; font-size: 1rem; line-height: 1.8; }
+.hh-solo .home-hero p, .hh-solo p { margin-left: auto; margin-right: auto; }
+.home-hero .hero-search { margin: 1.8rem 0 0; max-width: 560px; }
+.hh-solo .hero-search { margin-left: auto; margin-right: auto; }
+.home-hero .hero-chips { justify-content: flex-start; margin-top: 1.2rem; }
+.hh-solo .hero-chips { justify-content: center; }
+
+/* 新着の6枚をずらして組んだモザイク（3列×3行、隙間なし） */
+.hh-mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  aspect-ratio: 5 / 4;
+}
+.hh-mosaic a { position: relative; display: block; overflow: hidden; border-radius: 6px; background: var(--surface-2); }
+.hh-mosaic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out, ease); }
+.hh-mosaic a:hover img { transform: scale(1.04); }
+.hh-t1 { grid-column: 1; grid-row: 1 / span 2; }
+.hh-t2 { grid-column: 2; grid-row: 1; }
+.hh-t3 { grid-column: 3; grid-row: 1 / span 2; }
+.hh-t4 { grid-column: 2; grid-row: 2 / span 2; }
+.hh-t5 { grid-column: 1; grid-row: 3; }
+.hh-t6 { grid-column: 3; grid-row: 3; }
+
+/* ---------- セクション共通 ---------- */
+.hp-sec { margin-top: clamp(3rem, 6vw, 4.8rem); }
+.hp-sec:first-child { margin-top: 0; }
+.hp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.hp-head h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+  line-height: 1.35;
+  color: var(--text);
+}
+.hp-head h2 small {
+  margin-left: 0.8rem;
+  font-family: 'Inter', 'Noto Sans JP', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.hp-head > a { flex: none; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+.hp-head > a:hover { color: var(--text); }
+
+/* ---------- 新着ギャラリー：高さをそろえた横スクロール ---------- */
+.hp-fresh { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 0.7rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.hp-fresh a {
+  flex: none;
+  min-width: 120px;
+  height: clamp(150px, 20vw, 230px);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+  scroll-snap-align: start;
+}
+.hp-fresh img { height: 100%; width: auto; display: block; transition: transform 0.5s var(--ease-out, ease); }
+.hp-fresh a:hover img { transform: scale(1.04); }
+
+/* ---------- ランキング：大きな順位の数字を重ねた横一列 ---------- */
+.gv-grid.gv-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 0.2rem 0 0.9rem;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.gv-strip .gv-tile {
+  flex: 0 0 clamp(150px, 17vw, 200px);
+  aspect-ratio: 4 / 5;
+  border: 0;
+  border-radius: 8px;
+  scroll-snap-align: start;
+}
+.gv-strip .gv-tile img { transition: transform 0.5s var(--ease-out, ease); }
+.gv-strip .gv-tile:hover img { transform: scale(1.04); }
+.gv-strip .gv-tile::after {   /* 数字を読みやすくする下からの影 */
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+}
+.gv-strip .gv-tile-name { display: none; }
+.gv-strip .gv-rank {
+  z-index: 1;
+  left: 10px; bottom: 4px; top: auto; right: auto;
+  min-width: 0; height: auto; padding: 0;
+  display: block;
+  font-family: var(--display);
+  font-size: 3.4rem;
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.gv-strip .gv-rank-1 { color: var(--gold); background: none; }
+.gv-strip .gv-rank-2 { color: var(--silver); background: none; }
+.gv-strip .gv-rank-3 { color: var(--bronze); background: none; }
+
+/* ---------- 無料動画：1枚を大きく見せる ---------- */
+.hp-bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.hp-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-2);
+  aspect-ratio: 16 / 10;
+  color: #fff;
+  text-decoration: none;
+}
+.hp-card:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.hp-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s var(--ease-out, ease); }
+.hp-card:hover img { transform: scale(1.04); }
+.hp-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.82)); }
+.hp-card-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; gap: 0.25rem; padding: 0.8rem 0.9rem; }
+.hp-card-title {
+  font-size: 0.85rem; font-weight: 700; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hp-card:first-child .hp-card-title { font-size: 1.15rem; -webkit-line-clamp: 3; }
+.hp-card:first-child .hp-card-body { padding: 1.2rem 1.3rem; }
+.hp-card-sub { font-size: 0.75rem; color: rgba(255, 255, 255, 0.75); }
+
+/* ---------- プレイ動画：1本を大きく、残りを横に並べる ---------- */
+.hp-play { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto; gap: 14px 22px; }
+.hp-play-item { display: grid; align-content: start; gap: 0.6rem; color: var(--text); text-decoration: none; }
+.hp-play-item.is-main { grid-row: span 2; }
+.hp-play-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: var(--surface-2); }
+.hp-play-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s var(--ease-out, ease); }
+.hp-play-item:hover .hp-play-thumb img { transform: scale(1.04); }
+.hp-play-text { display: grid; gap: 0.2rem; }
+.hp-play-title { font-size: 0.92rem; font-weight: 700; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hp-play-item.is-main .hp-play-title { font-size: 1.15rem; }
+.hp-play-date { font-size: 0.76rem; color: var(--muted); }
+
+/* フォーカスの見える化（キーボード操作） */
+.hp-card:focus-visible, .hp-play-item:focus-visible, .hp-fresh a:focus-visible, .hh-mosaic a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-mosaic img, .hp-fresh img, .gv-strip .gv-tile img, .hp-card img, .hp-play-thumb img { transition: none; }
+  .hh-mosaic a:hover img, .hp-fresh a:hover img, .gv-strip .gv-tile:hover img, .hp-card:hover img, .hp-play-item:hover .hp-play-thumb img { transform: none; }
+}
+
+/* ---------- 画面が狭いとき ---------- */
+@media (max-width: 900px) {
+  .hh-inner { grid-template-columns: minmax(0, 1fr); }
+  .hh-mosaic { aspect-ratio: 1 / 1; }
+  .hp-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-card:first-child { grid-column: span 2; grid-row: auto; aspect-ratio: 16 / 10; }
+  .hp-play { grid-template-columns: minmax(0, 1fr); }
+  .hp-play-item.is-main { grid-row: auto; }
+  .hp-play-item:not(.is-main) { grid-template-columns: 38% minmax(0, 1fr); align-items: start; gap: 0.8rem; }
+}
+@media (max-width: 600px) {
+  .gv-strip .gv-rank { font-size: 2.8rem; }
+  .hp-head h2 small { display: block; margin: 0.15rem 0 0; }
+}
